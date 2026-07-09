@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJCT — Better Options: The Globe</title>
+<style>
+  @font-face{font-family:"Red Hat Display";font-weight:300;font-style:normal;
+    src:url("RedHatDisplay-Light.ttf") format("truetype");}
+  @font-face{font-family:"Red Hat Display";font-weight:500;font-style:normal;
+    src:url("RedHatDisplay-Medium.ttf") format("truetype");}
+
+  :root{
+    --projct-blue:#1a49e6;
+    --neon:#e8ff00;
+    --ink:#05060a;
+    --dim:#6a7290;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--ink);overflow:hidden;
+    font-family:"Red Hat Display",-apple-system,BlinkMacSystemFont,sans-serif;
+    font-weight:300;color:#e9ecf5;-webkit-font-smoothing:antialiased}
+  #app{position:fixed;inset:0}
+  canvas{display:block}
+  .mono{font-family:"Red Hat Display",sans-serif;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
+
+  /* ---- header ---- */
+  .head{position:absolute;top:0;left:0;right:0;padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+  .logo{height:26px;width:auto;display:block}
+  .logofb{font-weight:500;font-size:22px;letter-spacing:.14em;color:var(--projct-blue)}
+  .kicker{margin-top:10px;font-size:10.5px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase;font-weight:500}
+  .title{margin-top:8px;font-size:27px;font-weight:300;line-height:1.08;max-width:360px}
+  .title b{font-weight:500}
+  .title span{color:var(--neon)}
+  .counter{text-align:right}
+  .counter .n{font-size:36px;font-weight:500;color:#fff;line-height:1}
+  .counter .l{font-size:10.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-top:7px;font-weight:500}
+
+  /* ---- emotion filter ---- */
+  .filters{position:absolute;left:28px;bottom:28px;z-index:5;display:flex;flex-direction:column;gap:8px}
+  .filters .lbl{font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:2px;font-weight:500}
+  .chip{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:#c9cee0;padding:7px 13px;border-radius:40px;font-size:13px;cursor:pointer;transition:.18s;backdrop-filter:blur(6px);user-select:none}
+  .chip:hover{border-color:rgba(255,255,255,.28)}
+  .chip.active{border-color:#fff;color:#fff;background:rgba(255,255,255,.09)}
+  .chip .swatch{width:10px;height:10px;border-radius:50%}
+  .chip.allc.active{border-color:var(--neon)}
+
+  /* ---- submit button ---- */
+  .cta{position:absolute;right:28px;bottom:28px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .addbtn{pointer-events:auto;background:var(--projct-blue);color:#fff;border:none;padding:14px 22px;border-radius:40px;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 6px 30px rgba(26,73,230,.45);transition:.18s;font-family:inherit}
+  .addbtn:hover{transform:translateY(-1px);box-shadow:0 10px 40px rgba(26,73,230,.6)}
+  .addbtn small{opacity:.7;font-weight:300}
+  .cardbtn{pointer-events:auto;background:transparent;color:#c9cee0;border:1px solid rgba(255,255,255,.18);padding:11px 18px;border-radius:40px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:.18s}
+  .cardbtn:hover{border-color:var(--neon);color:#fff}
+  .hint{font-size:11px;color:var(--dim);max-width:220px;text-align:right;line-height:1.4}
+
+  /* ---- answer card ---- */
+  .answer{position:absolute;z-index:8;max-width:300px;background:rgba(10,14,28,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;backdrop-filter:blur(10px);opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .answer.show{opacity:1;transform:translateY(0)}
+  .answer .who{font-size:10.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:9px;font-weight:500}
+  .answer .who .em{color:#fff}
+  .answer .q{font-size:11px;color:var(--dim);margin-bottom:5px}
+  .answer .a{font-size:16px;line-height:1.35;color:#fff;font-weight:300}
+  .answer .dot{width:9px;height:9px;border-radius:50%}
+
+  /* ---- toast ---- */
+  .toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);z-index:9;text-align:center;opacity:0;transition:.4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .toast .big{font-size:32px;font-weight:300;color:#fff}
+  .toast .big b{font-weight:500}
+  .toast .big span{color:var(--neon)}
+  .toast .sub{margin-top:9px;font-size:11.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;font-weight:500}
+
+  .credit{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:4;font-size:9px;letter-spacing:.2em;color:#2c3350;text-transform:uppercase;pointer-events:none;font-weight:500}
+
+  @media(max-width:640px){
+    .title{font-size:20px;max-width:210px}.counter .n{font-size:24px}
+    .filters{bottom:96px}.hint{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="head">
+  <div>
+    <img class="logo" id="logo" src="projct-logo.png" alt="PROJCT"
+         onerror="this.style.display='none';document.getElementById('logofb').style.display='block'">
+    <div class="logofb" id="logofb" style="display:none">PROJCT</div>
+    <div class="kicker">Better Options · 2026</div>
+    <div class="title">An emotional weather map of <span>who's answering</span></div>
+  </div>
+  <div class="counter"><div class="n" id="count">0</div><div class="l">voices · <span id="cities">0</span> cities</div></div>
+</div>
+
+<div class="filters">
+  <div class="lbl">Filter by feeling</div>
+  <div class="chip allc active" data-emo="all"><span class="swatch" style="background:#fff"></span>All feelings</div>
+</div>
+
+<div class="cta">
+  <button class="addbtn" id="add">Add your voice <small>→ see where you land</small></button>
+  <button class="cardbtn" id="savecard">↓ Save your share card</button>
+  <div class="hint">Prototype with sample data. Real dots would flow in from Typeform responses.</div>
+</div>
+
+<div class="answer" id="answer"></div>
+<div class="toast" id="toast"></div>
+<div class="credit">Prototype · drag to spin · zoom in to split a city into voices · click a node</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<script>
+// ============================================================
+//  PROJCT — Better Options : wireframe emotional globe
+// ============================================================
+const EMOTIONS = {
+  hope:        {label:"Hope",         color:0xe8ff00},
+  curiosity:   {label:"Curiosity",    color:0x35d6ff},
+  anxiety:     {label:"Anxiety",      color:0xff3d6e},
+  awe:         {label:"Awe",          color:0xa06bff},
+  determination:{label:"Determination",color:0xff8a2b},
+  grief:       {label:"Grief",        color:0x2b6bff}
+};
+const EMO_KEYS = Object.keys(EMOTIONS);
+
+const CITIES = {
+  "Hong Kong":[22.32,114.17],"London":[51.51,-0.13],"New York":[40.71,-74.0],
+  "Lagos":[6.52,3.38],"São Paulo":[-23.55,-46.63],"Tokyo":[35.68,139.69],
+  "Berlin":[52.52,13.40],"Mumbai":[19.08,72.88],"Nairobi":[-1.29,36.82],
+  "Mexico City":[19.43,-99.13],"Jakarta":[-6.21,106.85],"Cairo":[30.04,31.24],
+  "Paris":[48.86,2.35],"Seoul":[37.57,126.98],"Toronto":[43.65,-79.38],
+  "Sydney":[-33.87,151.21],"Istanbul":[41.01,28.98],"Bogotá":[4.71,-74.07],
+  "Bangkok":[13.76,100.50],"Stockholm":[59.33,18.07],"Buenos Aires":[-34.60,-58.38],
+  "Los Angeles":[34.05,-118.24],"Dubai":[25.20,55.27],"Singapore":[1.35,103.82]
+};
+const ANSWERS = {
+  hope:["I am a work in progress.","We build the future by refusing the default.","Better options exist, we just stopped looking.","My kids will inherit our courage, not our fear."],
+  curiosity:["What if attention is the new literacy?","I am collecting questions, not answers.","The interesting stuff is always at the edges.","I want to redesign how we disagree."],
+  anxiety:["Everything is loud and nothing is clear.","I am tired of being sold certainty.","The feed knows me better than I do.","We automated the wrong things first."],
+  awe:["I am small in the best way.","Someone in another timezone is thinking my thought.","The mundane is holy if you slow down.","I saw a city breathe today."],
+  determination:["I am not waiting for permission.","Build the thing, apologise later.","One year, full freedom: I'd fix repair culture.","Less noise, more signal, starting with me."],
+  grief:["I am mourning an internet that felt human.","We lost the plot somewhere around 2016.","Something quiet got worse and no one named it.","I miss being bored."]
+};
+
+function seededRandom(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+const rnd=seededRandom(42);
+const cityNames=Object.keys(CITIES);
+let respondents=[]; let idCounter=0;
+function makeRespondent(cityName,emo){
+  const [lat,lon]=CITIES[cityName];
+  const e=emo||EMO_KEYS[Math.floor(rnd()*EMO_KEYS.length)];
+  const pool=ANSWERS[e];
+  return {id:++idCounter,city:cityName,lat,lon,emo:e,text:pool[Math.floor(rnd()*pool.length)]};
+}
+const weights={"Hong Kong":10,"London":9,"New York":8,"Lagos":7,"Tokyo":6,"Berlin":6,"São Paulo":6};
+cityNames.forEach(c=>{const n=weights[c]||(1+Math.floor(rnd()*4));for(let i=0;i<n;i++)respondents.push(makeRespondent(c));});
+
+// ---------------- THREE ----------------
+const app=document.getElementById('app');
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x05060a,0.05);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
+let camDist=3.4;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+app.appendChild(renderer.domElement);
+const world=new THREE.Group();scene.add(world);
+const R=1;
+const sunDir=new THREE.Vector3(1,0.35,0.4).normalize();
+
+function llToVec(lat,lon,r=R){
+  const phi=(90-lat)*Math.PI/180, theta=(lon+180)*Math.PI/180;
+  return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
+}
+
+// ---------------- WIREFRAME GLOBE (lines) ----------------
+// meridians + parallels as sun-shaded line segments
+function buildGraticule(){
+  const pos=[], norm=[];
+  const pushSeg=(a,b)=>{pos.push(a.x,a.y,a.z,b.x,b.y,b.z);norm.push(a.x,a.y,a.z,b.x,b.y,b.z);};
+  // meridians every 15deg
+  for(let lon=-180;lon<180;lon+=15){
+    let prev=null;
+    for(let lat=-90;lat<=90;lat+=3){
+      const v=llToVec(lat,lon,R);
+      if(prev)pushSeg(prev,v);
+      prev=v;
+    }
+  }
+  // parallels every 15deg
+  for(let lat=-75;lat<=75;lat+=15){
+    let prev=null;
+    for(let lon=-180;lon<=180;lon+=3){
+      const v=llToVec(lat,lon,R);
+      if(prev)pushSeg(prev,v);
+      prev=v;
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('aNorm',new THREE.Float32BufferAttribute(norm,3));
+  const mat=new THREE.ShaderMaterial({
+    uniforms:{uSun:{value:sunDir},uDay:{value:new THREE.Color(0x3f68ff)},uNight:{value:new THREE.Color(0x0f1836)}},
+    vertexShader:`attribute vec3 aNorm;varying float vL;uniform vec3 uSun;
+      void main(){float d=dot(normalize(aNorm),uSun);vL=smoothstep(-0.3,0.45,d);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+    fragmentShader:`varying float vL;uniform vec3 uDay;uniform vec3 uNight;
+      void main(){vec3 c=mix(uNight,uDay,vL);gl_FragColor=vec4(c,0.30+vL*0.55);}`,
+    transparent:true,depthWrite:false
+  });
+  return new THREE.LineSegments(g,mat);
+}
+const graticule=buildGraticule();
+world.add(graticule);
+
+// bright equator + prime meridian accent rings
+function ring(lat,lon,color,op){
+  const pts=[];
+  if(lat!==null){for(let l=-180;l<=180;l+=2)pts.push(llToVec(lat,l,R*1.001));}
+  else{for(let a=-180;a<=180;a+=2)pts.push(llToVec(a,lon,R*1.001));}
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));
+}
+world.add(ring(0,null,0x1a49e6,0.5));      // equator
+// solid inner shell so back lines read faintly
+const shell=new THREE.Mesh(new THREE.SphereGeometry(R*0.985,48,48),
+  new THREE.MeshBasicMaterial({color:0x060a16}));
+world.add(shell);
+
+// ---------------- VOICE NODES (zoom level-of-detail) ----------------
+// Far view: one aggregate node per city (dominant emotion).
+// Close view: it blooms into one node per response, each its own emotion.
+let cityGroups={};
+const voiceLayer=new THREE.Group();world.add(voiceLayer);   // aggregate nodes
+const indLayer=new THREE.Group();world.add(indLayer);       // individual nodes
+const spriteTex=(()=>{const s=64,c=document.createElement('canvas');c.width=c.height=s;
+  const x=c.getContext('2d');const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(0,0,s,s);return new THREE.CanvasTexture(c);})();
+function dominantEmotion(list){const t={};list.forEach(r=>t[r.emo]=(t[r.emo]||0)+1);return Object.keys(t).sort((a,b)=>t[b]-t[a])[0];}
+function tangentBasis(n){
+  const up=Math.abs(n.y)<0.99?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0);
+  const u=new THREE.Vector3().crossVectors(up,n).normalize();
+  const w=new THREE.Vector3().crossVectors(n,u).normalize();
+  return [u,w];
+}
+function rebuildVoices(){
+  while(voiceLayer.children.length)voiceLayer.remove(voiceLayer.children[0]);
+  while(indLayer.children.length)indLayer.remove(indLayer.children[0]);
+  cityGroups={};
+  respondents.forEach(r=>{if(!cityGroups[r.city])cityGroups[r.city]={lat:r.lat,lon:r.lon,list:[]};cityGroups[r.city].list.push(r);});
+  Object.entries(cityGroups).forEach(([city,g])=>{
+    const emo=dominantEmotion(g.list);const col=new THREE.Color(EMOTIONS[emo].color);
+    const counts={};g.list.forEach(r=>counts[r.emo]=(counts[r.emo]||0)+1);
+    const home=llToVec(g.lat,g.lon,R*1.015);
+    const sizeFor=n=>0.045+Math.min(n,25)*0.006;
+    const size=sizeFor(g.list.length);
+    // aggregate node (shown when far)
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:col.clone(),transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+    sp.position.copy(home);sp.scale.set(size,size,size);
+    sp.userData={city,emo,list:g.list,counts,base:size,baseAll:size,domColor:col,sizeFor,filterOpacity:0.95};
+    voiceLayer.add(sp);g.agg=sp;g.emo=emo;
+    // individual nodes (fan out when close) — phyllotaxis in the tangent plane
+    const nrm=home.clone().normalize();const [tu,tw]=tangentBasis(nrm);
+    const shown=g.list.slice(0,80);
+    g.inds=shown.map((r,k)=>{
+      const ang=k*2.399963, rad=Math.min(0.03*Math.sqrt(k+0.6),0.17);
+      const off=tu.clone().multiplyScalar(Math.cos(ang)*rad).add(tw.clone().multiplyScalar(Math.sin(ang)*rad));
+      const isp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:new THREE.Color(EMOTIONS[r.emo].color),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+      isp.position.copy(home);isp.scale.setScalar(0.028);
+      isp.userData={city,resp:r,home:home.clone(),off,base:0.03,filterOn:1};
+      indLayer.add(isp);return isp;
+    });
+  });
+  updateCounter();
+}
+function updateCounter(){document.getElementById('count').textContent=respondents.length;document.getElementById('cities').textContent=Object.keys(cityGroups).length;}
+rebuildVoices();
+
+// ---------------- FILTER CHIPS ----------------
+const filterBox=document.querySelector('.filters');
+let activeFilter='all';
+EMO_KEYS.forEach(k=>{const c=document.createElement('div');c.className='chip';c.dataset.emo=k;
+  const hex='#'+EMOTIONS[k].color.toString(16).padStart(6,'0');
+  c.innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+EMOTIONS[k].label;filterBox.appendChild(c);});
+filterBox.addEventListener('click',e=>{const chip=e.target.closest('.chip');if(!chip)return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');activeFilter=chip.dataset.emo;applyFilter();});
+function applyFilter(){
+  // aggregate nodes: recolor + resize (actual opacity applied per-frame with LOD)
+  voiceLayer.children.forEach(sp=>{
+    const u=sp.userData;
+    if(activeFilter==='all'){sp.material.color.copy(u.domColor);u.filterOpacity=0.95;u.base=u.baseAll;return;}
+    const n=u.counts[activeFilter]||0;
+    if(n===0){u.filterOpacity=0;u.base=0.0001;return;}
+    sp.material.color.set(EMOTIONS[activeFilter].color);u.filterOpacity=0.98;u.base=u.sizeFor(n);
+  });
+  // individual nodes: keep own color, fade the ones that don't match
+  indLayer.children.forEach(isp=>{
+    isp.userData.filterOn=(activeFilter==='all'||isp.userData.resp.emo===activeFilter)?1:0;
+  });
+}
+
+// ---------------- INTERACTION ----------------
+let rotX=0.15,rotY=0,targetX=0.15,targetY=0;
+let dragging=false,lastX=0,lastY=0,idle=0,autoSpin=0.0009;
+const dom=renderer.domElement;
+dom.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;idle=0;hideAnswer();});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(!dragging)return;idle=0;
+  targetY+=(e.clientX-lastX)*0.005;targetX+=(e.clientY-lastY)*0.005;
+  targetX=Math.max(-1.2,Math.min(1.2,targetX));lastX=e.clientX;lastY=e.clientY;});
+dom.addEventListener('wheel',e=>{e.preventDefault();camDist=Math.max(1.6,Math.min(6,camDist+e.deltaY*0.0016));},{passive:false});
+let pinch=null;
+dom.addEventListener('touchmove',e=>{if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;const d=Math.hypot(dx,dy);if(pinch)camDist=Math.max(1.6,Math.min(6,camDist+(pinch-d)*0.006));pinch=d;e.preventDefault();}},{passive:false});
+dom.addEventListener('touchend',()=>pinch=null);
+
+const ray=new THREE.Raycaster();const mouse=new THREE.Vector2();let downPos=null;
+dom.addEventListener('pointerdown',e=>downPos=[e.clientX,e.clientY]);
+dom.addEventListener('pointerup',e=>{if(!downPos)return;
+  if(Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1])>6)return;
+  mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(mouse,camera);
+  const targets=[...indLayer.children,...voiceLayer.children];  // prefer individuals when visible
+  const hits=ray.intersectObjects(targets,false).filter(h=>h.object.material.opacity>0.2);
+  if(hits.length)showAnswer(hits[0].object,e.clientX,e.clientY);else hideAnswer();});
+
+const answerEl=document.getElementById('answer');
+function showAnswer(sp,x,y){const u=sp.userData;
+  let r,city,meta;
+  if(u.resp){ r=u.resp; city=u.city; meta=''; }                          // clicked one person
+  else{ const list=u.list; r=list[Math.floor(Math.random()*list.length)]; city=u.city; meta=' · '+list.length+' here'; }
+  const hex='#'+EMOTIONS[r.emo].color.toString(16).padStart(6,'0');
+  answerEl.innerHTML='<div class="who"><span class="dot" style="background:'+hex+'"></span>Voice #'+r.id+' · <span class="em">'+city+'</span>'+meta+'</div><div class="q">Feeling most intensely: <b style="color:'+hex+'">'+EMOTIONS[r.emo].label+'</b></div><div class="a">'+r.text+'</div>';
+  answerEl.style.left=Math.min(x+16,innerWidth-320)+'px';answerEl.style.top=Math.min(y+8,innerHeight-160)+'px';
+  answerEl.classList.add('show');}
+function hideAnswer(){answerEl.classList.remove('show');}
+
+// ---------------- SUBMIT MOMENT ----------------
+let flyTarget=null,flying=0;const toast=document.getElementById('toast');
+let lastVoice=null;
+document.getElementById('add').addEventListener('click',()=>{
+  const city=cityNames[Math.floor(Math.random()*cityNames.length)];
+  const emo=EMO_KEYS[Math.floor(Math.random()*EMO_KEYS.length)];
+  const r=makeRespondent(city,emo);r.mine=true;respondents.push(r);
+  lastVoice=r;
+  rebuildVoices();applyFilter();
+  const g=cityGroups[city];
+  if(g&&g.agg)g.agg.userData.pulse=1.0;
+  if(g&&g.inds){const mine=g.inds.find(s=>s.userData.resp.id===r.id);if(mine)mine.userData.pulse=1.0;}
+  const [lat,lon]=CITIES[city];
+  targetY=-(lon+180)*Math.PI/180-Math.PI*0.5;targetX=Math.max(-1.0,Math.min(1.0,lat*Math.PI/180));
+  flyTarget=1.9;flying=1;
+  toast.innerHTML='<div class="big">You\'re now <b><span>part of this</span></b></div><div class="sub">Voice #'+r.id+' · '+city+' · feeling '+EMOTIONS[emo].label+'</div>';
+  toast.classList.add('show');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>{toast.classList.remove('show');flyTarget=null;},3400);
+});
+
+// ---------------- SHARE CARD ----------------
+const SURVEY_URL="https://projct.typeform.com/world2026";
+const BLUE="#1a49e6", NEON="#e8ff00";
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function hexEmo(k){return '#'+EMOTIONS[k].color.toString(16).padStart(6,'0');}
+function letterSpaced(c,txt,cx,y,sp){
+  const prev=c.textAlign;c.textAlign="left";
+  let total=0;for(const ch of txt)total+=c.measureText(ch).width+sp;total-=sp;
+  let x=cx-total/2;for(const ch of txt){c.fillText(ch,x,y);x+=c.measureText(ch).width+sp;}
+  c.textAlign=prev;
+}
+function wrapCenter(c,txt,cx,y,maxW,lh){
+  const words=txt.split(' ');const lines=[];let line='';
+  for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;}
+  lines.push(line);lines.forEach((l,i)=>c.fillText(l,cx,y+i*lh));
+  return lines.length;
+}
+
+async function renderCard(voice){
+  const W=1080,H=1350;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');
+  try{await document.fonts.load('500 60px "Red Hat Display"');await document.fonts.load('300 60px "Red Hat Display"');await document.fonts.ready;}catch(e){}
+  const FR='"Red Hat Display",sans-serif';
+  const v=voice||{id:respondents.length,city:"Everywhere",emo:"hope"};
+  const emoHex=hexEmo(v.emo), emoLabel=EMOTIONS[v.emo].label;
+  c.textBaseline="alphabetic";
+
+  // background
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#05060a");bg.addColorStop(1,"#0a1030");
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+
+  // ---- globe motif (kept compact, upper zone only) ----
+  const nx=W/2, ny=430, RAD=170;
+  c.save();c.translate(nx,ny);c.strokeStyle="rgba(63,104,255,0.25)";c.lineWidth=1.4;
+  for(let i=1;i<=4;i++){c.beginPath();c.ellipse(0,0,RAD,RAD*(i/4),0,0,Math.PI*2);c.stroke();}
+  for(let i=0;i<5;i++){c.save();c.rotate(i*Math.PI/5);c.beginPath();c.ellipse(0,0,RAD*0.34,RAD,0,0,Math.PI*2);c.stroke();c.restore();}
+  c.restore();
+  // node glow
+  const glow=c.createRadialGradient(nx,ny,0,nx,ny,110);
+  glow.addColorStop(0,emoHex);glow.addColorStop(0.28,emoHex);glow.addColorStop(1,"rgba(0,0,0,0)");
+  c.globalCompositeOperation="lighter";c.fillStyle=glow;c.beginPath();c.arc(nx,ny,110,0,Math.PI*2);c.fill();
+  c.globalCompositeOperation="source-over";
+  c.fillStyle="#fff";c.beginPath();c.arc(nx,ny,9,0,Math.PI*2);c.fill();
+
+  // ---- wordmark (top) ----
+  c.textAlign="center";
+  c.fillStyle=BLUE;c.font='500 42px '+FR;letterSpaced(c,"PROJCT",W/2,132,10);
+  c.fillStyle="#6a7290";c.font='500 19px '+FR;letterSpaced(c,"BETTER OPTIONS · 2026",W/2,170,6);
+
+  // ---- eyebrow ----
+  c.fillStyle="#8b93ad";c.font='500 22px '+FR;letterSpaced(c,"ONE OF "+respondents.length+" VOICES WORLDWIDE",W/2,672,4);
+
+  // ---- headline ----
+  c.fillStyle="#fff";c.font='300 66px '+FR;c.fillText("I'm now part of it.",W/2,752);
+
+  // ---- voice line ----
+  c.fillStyle="#c9cee0";c.font='500 30px '+FR;letterSpaced(c,"VOICE #"+v.id+"   ·   "+v.city.toUpperCase(),W/2,814,3);
+
+  // ---- feeling chip ----
+  c.font='500 26px '+FR;const chipTxt="FEELING "+emoLabel.toUpperCase();
+  const tW=c.measureText(chipTxt).width, pad=36,dotR=7,gap=16;
+  const chipW=pad+dotR*2+gap+tW+pad, x0=W/2-chipW/2, cy=884;
+  c.fillStyle="rgba(255,255,255,0.05)";rrect(c,x0,cy-30,chipW,60,30);c.fill();
+  c.strokeStyle=emoHex;c.lineWidth=2;rrect(c,x0,cy-30,chipW,60,30);c.stroke();
+  c.fillStyle=emoHex;c.beginPath();c.arc(x0+pad+dotR,cy,dotR,0,Math.PI*2);c.fill();
+  c.fillStyle="#fff";c.textAlign="left";c.textBaseline="middle";
+  c.fillText(chipTxt,x0+pad+dotR*2+gap,cy);
+  c.textAlign="center";c.textBaseline="alphabetic";
+
+  // ---- question ----
+  c.fillStyle="#8b93ad";c.font='300 36px '+FR;
+  wrapCenter(c,'"Do we still have better options?"',W/2,1000,780,46);
+
+  // ---- divider ----
+  c.strokeStyle="rgba(255,255,255,0.10)";c.lineWidth=1;c.beginPath();c.moveTo(80,1108);c.lineTo(W-80,1108);c.stroke();
+
+  // ---- QR + CTA (fits inside 1350) ----
+  const qs=156, qx=80, qy=1148;
+  const qr=new QRious({value:SURVEY_URL,size:qs,background:"#ffffff",foreground:"#05060a",level:"H"});
+  c.fillStyle="#fff";rrect(c,qx,qy,qs+22,qs+22,16);c.fill();
+  c.drawImage(qr.canvas,qx+11,qy+11,qs,qs);
+  const tx=qx+qs+62;
+  c.textAlign="left";
+  c.fillStyle=NEON;c.font='500 40px '+FR;c.fillText("Add your voice",tx,1198);
+  c.fillStyle="#c9cee0";c.font='300 28px '+FR;c.fillText("18 questions · 20 minutes",tx,1244);
+  c.fillStyle="#6a7290";c.font='500 24px '+FR;c.fillText("projct.typeform.com/world2026",tx,1290);
+  c.textAlign="center";
+  return cv;
+}
+
+// ---- preview modal ----
+(function buildModal(){
+  const st=document.createElement('style');
+  st.textContent=`
+  #cardModal{position:fixed;inset:0;z-index:20;background:rgba(3,4,9,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
+  #cardModal.show{display:flex}
+  #cardImg{max-height:74vh;max-width:90vw;border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.08)}
+  .cardactions{display:flex;gap:12px}
+  .cardactions button{font-family:"Red Hat Display",sans-serif;font-weight:500;font-size:15px;padding:13px 26px;border-radius:40px;cursor:pointer;border:none}
+  #cardSave{background:var(--projct-blue);color:#fff;box-shadow:0 6px 30px rgba(26,73,230,.45)}
+  #cardClose{background:transparent;color:#c9cee0;border:1px solid rgba(255,255,255,.2)}
+  .cardtip{font-family:"Red Hat Display",sans-serif;font-size:13px;color:#8b93ad;letter-spacing:.02em}`;
+  document.head.appendChild(st);
+  const m=document.createElement('div');m.id="cardModal";
+  m.innerHTML='<img id="cardImg" alt="Your PROJCT card"><div class="cardactions"><button id="cardSave">↓ Save image</button><button id="cardClose">Close</button></div><div class="cardtip">Post it to your story and tag @projct</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show');});
+  document.getElementById('cardClose').addEventListener('click',()=>m.classList.remove('show'));
+})();
+
+let cardCanvas=null, cardVoice=null;
+async function showCard(voice){
+  cardVoice=voice;
+  cardCanvas=await renderCard(voice);
+  document.getElementById('cardImg').src=cardCanvas.toDataURL('image/png');
+  document.getElementById('cardModal').classList.add('show');
+}
+function downloadCard(){
+  if(!cardCanvas)return;
+  cardCanvas.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='projct-voice-'+((cardVoice&&cardVoice.id)||'card')+'.png';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);},'image/png');
+}
+document.getElementById('savecard').addEventListener('click',()=>showCard(lastVoice));
+document.getElementById('cardSave').addEventListener('click',downloadCard);
+
+// ---- open automatically when landing from the form ----
+// Typeform redirect example:  yourpage.html?city=Lagos&emo=hope&id=248
+(function landingCard(){
+  const p=new URLSearchParams(location.search);
+  const city=p.get('city');
+  const wantCard=p.get('card')==='1';
+  if(!city && !wantCard) return;
+  const emo=(p.get('emo')&&EMOTIONS[p.get('emo')])?p.get('emo'):EMO_KEYS[Math.floor(Math.random()*EMO_KEYS.length)];
+  let voice;
+  if(city){
+    const known=CITIES[city];
+    const lat=known?known[0]:parseFloat(p.get('lat'))||0;
+    const lon=known?known[1]:parseFloat(p.get('lon'))||0;
+    voice={id:p.get('id')?parseInt(p.get('id')):++idCounter, city, lat, lon, emo,
+           text:(ANSWERS[emo]&&ANSWERS[emo][0])||''};
+    if(known){respondents.push(voice);rebuildVoices();applyFilter();
+      const g=cityGroups[city];
+      if(g&&g.agg)g.agg.userData.pulse=1.0;
+      if(g&&g.inds){const mine=g.inds.find(s=>s.userData.resp.id===voice.id);if(mine)mine.userData.pulse=1.0;}
+      targetY=-(lon+180)*Math.PI/180-Math.PI*0.5;targetX=Math.max(-1,Math.min(1,lat*Math.PI/180));
+      flyTarget=1.9;flying=1;}
+    lastVoice=voice;
+  }else{ voice=null; }
+  // let the fly-to breathe, then present the card
+  setTimeout(()=>showCard(voice), city?2200:400);
+})();
+
+// ---------------- LOOP ----------------
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();idle++;
+  if(!dragging&&idle>90&&!flying)targetY+=autoSpin;
+  rotY+=(targetY-rotY)*0.08;rotX+=(targetX-rotX)*0.08;
+  world.rotation.y=rotY;world.rotation.x=rotX;
+  if(flyTarget){camDist+=(flyTarget-camDist)*0.06;if(Math.abs(camDist-flyTarget)<0.02)flying=0;}
+  camera.position.set(0,0,camDist);camera.lookAt(0,0,0);
+  sunDir.set(Math.cos(t*0.05),0.35,Math.sin(t*0.05)).normalize();
+  graticule.material.uniforms.uSun.value.copy(sunDir);
+  // zoom level-of-detail: far -> aggregate, close -> individuals
+  const lodAgg=THREE.MathUtils.smoothstep(camDist,2.05,2.85); // 0 close .. 1 far
+  const lodInd=1-lodAgg;
+  voiceLayer.children.forEach((sp,i)=>{const u=sp.userData;
+    const tw=0.9+Math.sin(t*2.2+i*1.3)*0.12;let s=u.base*tw;
+    if(u.pulse){u.pulse*=0.94;s*=1+u.pulse*2.2;if(u.pulse<0.02)u.pulse=0;}
+    sp.scale.set(s,s,s);
+    sp.material.opacity=(u.filterOpacity!=null?u.filterOpacity:0.95)*lodAgg;});
+  indLayer.children.forEach((isp,i)=>{const u=isp.userData;
+    isp.position.copy(u.home).addScaledVector(u.off,lodInd);   // fan out as we zoom in
+    const tw=0.9+Math.sin(t*2.6+i*1.7)*0.14;let s=u.base*tw;
+    if(u.pulse){u.pulse*=0.94;s*=1+u.pulse*2.4;if(u.pulse<0.02)u.pulse=0;}
+    isp.scale.setScalar(s);
+    isp.material.opacity=0.96*u.filterOn*lodInd;});
+  renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
