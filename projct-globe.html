@@ -297,7 +297,7 @@ function classifyEmotion(text){
 }
 
 async function loadResponses(){
-  const API_URL = "https://script.google.com/macros/s/AKfycbxOFqSURscUCqVf91FeYNr3n8FSAwUnIjdVkEsZXZDZII8tN9QbkdhQcBqv7uYKh-DEnA/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbxVui4S0H3hNQVtWKqgeG0OFjO164KR35YTMo57LtC5CWZ5mpqHPKDUC51vACNXyEXT/exec";
   try{
     const list = await fetch(API_URL).then(r => r.json());
     respondents = list;
