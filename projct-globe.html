@@ -3,79 +3,170 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PROJCT — Better Options: The Globe</title>
+<title>Collection of Voices. 2026 — PROJCT</title>
 <style>
   @font-face{font-family:"Red Hat Display";font-weight:300;font-style:normal;
     src:url("RedHatDisplay-Light.ttf") format("truetype");}
   @font-face{font-family:"Red Hat Display";font-weight:500;font-style:normal;
     src:url("RedHatDisplay-Medium.ttf") format("truetype");}
+  @font-face{font-family:"ABC Connect Mono";font-weight:400;font-style:normal;
+    src:url("ABCConnectMono-Hex-Trial.otf") format("opentype");}
 
   :root{
     --projct-blue:#1a49e6;
+    --blue-deep:#0e50c8;
     --neon:#e8ff00;
-    --ink:#05060a;
-    --dim:#6a7290;
+    --bg:#fbfbfc;
+    --bg-mid:#f5f7fc;
+    --bg-top:#eef2fb;
+    --ink:#0b0e1a;
+    --dim:#5c6280;
+    --line:rgba(11,14,26,.10);
+    --card:#ffffff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--ink);overflow:hidden;
+  html,body{height:100%;overflow:hidden;
+    background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-mid) 45%,var(--bg) 100%);
     font-family:"Red Hat Display",-apple-system,BlinkMacSystemFont,sans-serif;
-    font-weight:300;color:#e9ecf5;-webkit-font-smoothing:antialiased}
+    font-weight:300;color:var(--ink);-webkit-font-smoothing:antialiased}
   #app{position:fixed;inset:0}
   canvas{display:block}
+  button{font-family:inherit;color:inherit}
   .mono{font-family:"Red Hat Display",sans-serif;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
+  a{color:inherit}
 
   /* ---- header ---- */
   .head{position:absolute;top:0;left:0;right:0;padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
-  .logo{height:26px;width:auto;display:block}
-  .logofb{font-weight:500;font-size:22px;letter-spacing:.14em;color:var(--projct-blue)}
-  .kicker{margin-top:10px;font-size:10.5px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase;font-weight:500}
-  .title{margin-top:8px;font-size:27px;font-weight:300;line-height:1.08;max-width:360px}
-  .title b{font-weight:500}
-  .title span{color:var(--neon)}
-  .counter{text-align:right}
-  .counter .n{font-size:36px;font-weight:500;color:#fff;line-height:1}
-  .counter .l{font-size:10.5px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin-top:7px;font-weight:500}
+  .head-left{pointer-events:none}
+  .head-right{pointer-events:auto;display:flex;flex-direction:row;align-items:center;gap:10px}
+  .title{font-family:"ABC Connect Mono","Red Hat Display",sans-serif;font-size:64px;font-weight:400;line-height:1.05;max-width:600px;color:var(--ink)}
+  .title b{font-weight:500;color:var(--projct-blue)}
 
-  /* ---- emotion filter ---- */
-  .filters{position:absolute;left:28px;bottom:28px;z-index:5;display:flex;flex-direction:column;gap:8px}
-  .filters .lbl{font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:2px;font-weight:500}
-  .chip{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:#c9cee0;padding:7px 13px;border-radius:40px;font-size:13px;cursor:pointer;transition:.18s;backdrop-filter:blur(6px);user-select:none}
-  .chip:hover{border-color:rgba(255,255,255,.28)}
-  .chip.active{border-color:#fff;color:#fff;background:rgba(255,255,255,.09)}
-  .chip .swatch{width:10px;height:10px;border-radius:50%}
-  .chip.allc.active{border-color:var(--neon)}
+  .joinbtn{background:var(--projct-blue);color:#fff;border:none;padding:13px 22px;border-radius:0;font-size:14px;font-weight:500;cursor:pointer;transition:.18s}
+  .joinbtn:hover{transform:translateY(-1px)}
+  .statpill{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:9px 16px;border-radius:0;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.18s;white-space:nowrap}
+  .statpill:hover{border-color:var(--projct-blue)}
+  .statpill .dotpulse{width:7px;height:7px;border-radius:50%;background:var(--projct-blue)}
+  .statpill b{font-weight:500}
 
-  /* ---- submit button ---- */
-  .cta{position:absolute;right:28px;bottom:28px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-  .addbtn{pointer-events:auto;background:var(--projct-blue);color:#fff;border:none;padding:14px 22px;border-radius:40px;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 6px 30px rgba(26,73,230,.45);transition:.18s;font-family:inherit}
-  .addbtn:hover{transform:translateY(-1px);box-shadow:0 10px 40px rgba(26,73,230,.6)}
-  .addbtn small{opacity:.7;font-weight:300}
-  .cardbtn{pointer-events:auto;background:transparent;color:#c9cee0;border:1px solid rgba(255,255,255,.18);padding:11px 18px;border-radius:40px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:.18s}
-  .cardbtn:hover{border-color:var(--neon);color:#fff}
-  .hint{font-size:11px;color:var(--dim);max-width:220px;text-align:right;line-height:1.4}
+  /* ---- nav (bottom-left, vertical) ---- */
+  .nav{position:absolute;left:28px;bottom:26px;z-index:5;display:flex;flex-direction:column;gap:12px;width:210px}
+  .nav-label{font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;font-weight:500}
+  .modeToggle{display:inline-flex;align-self:flex-start;gap:2px;background:rgba(11,14,26,.06);border-radius:0;padding:3px;margin-bottom:4px}
+  .modeBtn{background:transparent;border:none;color:var(--dim);padding:9px 20px;border-radius:0;font-size:14px;font-weight:500;cursor:pointer;transition:.18s}
+  .modeBtn:hover{color:var(--ink)}
+  .modeBtn.active{background:var(--ink);color:#fff}
+  .chipRow{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:2px}
+  .chip{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);color:var(--dim);padding:8px 13px;border-radius:0;font-size:12px;cursor:pointer;transition:.18s;user-select:none;text-align:left}
+  .chip:hover{border-color:var(--projct-blue);color:var(--ink)}
+  .chip.active{border-color:var(--projct-blue);color:var(--ink);background:rgba(26,73,230,.07)}
+  .chip .swatch{width:9px;height:9px;border-radius:50%;flex:none}
+  .viewToggle{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .viewLbl{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .viewBtn{background:transparent;border:1px solid var(--line);color:var(--dim);padding:5px 12px;border-radius:0;font-size:11.5px;font-weight:500;cursor:pointer;transition:.18s}
+  .viewBtn:hover{border-color:var(--projct-blue);color:var(--ink)}
+  .viewBtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* ---- secondary demo controls (bottom right, small) ---- */
+  .cta{position:absolute;right:78px;bottom:26px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .ghostbtn{pointer-events:auto;background:transparent;color:var(--dim);border:1px solid var(--line);padding:9px 15px;border-radius:0;font-size:11.5px;font-weight:500;cursor:pointer;transition:.18s}
+  .ghostbtn:hover{border-color:var(--projct-blue);color:var(--projct-blue)}
+
+  /* ---- vertical PROJCT tab ---- */
+  .projct-tab{position:fixed;right:0;bottom:150px;z-index:7;background:var(--projct-blue);color:#fff;
+    border:none;border-radius:0;width:24px;height:84px;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .projct-tab .tab-logo{height:12px;width:auto;transform:rotate(-90deg);filter:brightness(0) invert(1);pointer-events:none}
+  .projct-panel{position:fixed;right:24px;bottom:150px;z-index:8;width:250px;background:var(--card);
+    border:1px solid var(--line);border-radius:0;padding:20px 22px;
+    transform:translateX(100%);opacity:0;pointer-events:none;
+    transition:.32s cubic-bezier(.2,.8,.2,1)}
+  .projct-panel.show{transform:translateX(0);opacity:1;pointer-events:auto}
+  .projct-panel p{font-size:13px;line-height:1.5;color:var(--ink)}
+  .projct-panel a{display:inline-block;margin-top:10px;color:var(--projct-blue);font-size:12.5px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--projct-blue)}
+
+  /* ---- join modal ---- */
+  .modalWrap{position:fixed;inset:0;z-index:20;background:rgba(11,14,26,.35);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:24px}
+  .modalWrap.show{display:flex}
+  .modalCard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:0;padding:38px 34px 32px;max-width:420px;width:100%}
+  .modalClose{position:absolute;top:16px;right:16px;background:transparent;border:none;font-size:20px;color:var(--dim);cursor:pointer;line-height:1;padding:6px}
+  .modalClose:hover{color:var(--ink)}
+  .modalCard .eyebrow{font-size:10px;letter-spacing:.22em;color:var(--projct-blue);text-transform:uppercase;font-weight:500;margin-bottom:12px}
+  .modalCard h2{font-size:25px;font-weight:300;line-height:1.25;color:var(--ink);margin-bottom:12px}
+  .modalCard h2 b{font-weight:500}
+  .modalCard p{font-size:14px;line-height:1.55;color:var(--dim);margin-bottom:24px}
+  .modalCard .joinbtn{width:100%;justify-content:center;text-align:center;display:block;text-decoration:none;box-sizing:border-box}
+
+  /* ---- highlight right-side panel ---- */
+  .hl-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:88vw;background:var(--card);
+    border-left:1px solid var(--line);z-index:15;
+    padding:26px 26px 30px;overflow-y:auto;transform:translateX(100%);transition:.35s cubic-bezier(.2,.8,.2,1)}
+  .hl-panel.show{transform:translateX(0)}
+  .hl-close{position:absolute;top:18px;right:18px;background:transparent;border:none;font-size:20px;color:var(--dim);cursor:pointer;padding:6px}
+  .hl-close:hover{color:var(--ink)}
+  .hl-video{margin-top:6px;aspect-ratio:16/9;border-radius:0;background:linear-gradient(135deg,rgba(26,73,230,.10),rgba(26,73,230,.03));
+    display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+  .hl-play{width:46px;height:46px;border-radius:50%;background:var(--projct-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .hl-topic{margin-top:18px;display:inline-flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:500}
+  .hl-topic .swatch{width:8px;height:8px;border-radius:50%}
+  .hl-name{margin-top:8px;font-size:22px;font-weight:500;color:var(--ink)}
+  .hl-role{margin-top:4px;font-size:13px;color:var(--dim)}
+  .hl-city{margin-top:2px;font-size:12px;color:var(--dim)}
+  .hl-bio{margin-top:16px;font-size:14px;line-height:1.6;color:var(--ink);font-weight:300}
+  .hl-links{margin-top:20px;display:flex;flex-wrap:wrap;gap:8px}
+  .hl-links a{border:1px solid var(--line);border-radius:0;padding:7px 14px;font-size:12px;font-weight:500;color:var(--projct-blue);text-decoration:none;transition:.18s}
+  .hl-links a:hover{border-color:var(--projct-blue);background:rgba(26,73,230,.06)}
+  .hl-links .none{font-size:12px;color:var(--dim)}
+
+  /* ---- highlights index: an editorial list, grouped and led by topic ---- */
+  .hl-index{position:absolute;inset:0;z-index:3;background:var(--bg);display:none;overflow-y:auto;
+    padding:230px 28px 260px;opacity:0;transform:translateY(8px);transition:.28s cubic-bezier(.2,.8,.2,1)}
+  .hl-index.show{display:block}
+  .hl-index.in{opacity:1;transform:translateY(0)}
+  .hl-index-inner{max-width:760px;margin:0 auto}
+  .hl-group{margin-bottom:52px}
+  .hl-group.hidden{display:none}
+  .hl-group-title{display:flex;align-items:baseline;gap:10px;padding-bottom:14px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+  .hl-group-title .swatch{width:9px;height:9px;border-radius:50%;flex:none}
+  .hl-group-title h2{font-size:15px;font-weight:500;color:var(--ink);letter-spacing:.14em;text-transform:uppercase}
+  .hl-row{display:flex;align-items:baseline;justify-content:space-between;gap:24px;width:100%;
+    background:transparent;border:none;border-bottom:1px solid var(--line);padding:18px 2px;
+    cursor:pointer;text-align:left;transition:.15s}
+  .hl-row:hover{background:rgba(26,73,230,.045)}
+  .hl-row:hover .hl-row-name{color:var(--projct-blue)}
+  .hl-row-name{font-size:21px;font-weight:500;color:var(--ink);transition:.15s;white-space:nowrap}
+  .hl-row-meta{font-size:13px;color:var(--dim);font-style:italic;text-align:right}
 
   /* ---- answer card ---- */
-  .answer{position:absolute;z-index:8;max-width:300px;background:rgba(10,14,28,.92);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;backdrop-filter:blur(10px);opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .answer{position:absolute;z-index:8;max-width:300px;background:var(--card);border:1px solid var(--line);border-radius:0;padding:16px 18px;transition:.2s;opacity:0;transform:translateY(6px);pointer-events:none}
   .answer.show{opacity:1;transform:translateY(0)}
   .answer .who{font-size:10.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:9px;font-weight:500}
-  .answer .who .em{color:#fff}
+  .answer .who .em{color:var(--ink)}
   .answer .q{font-size:11px;color:var(--dim);margin-bottom:5px}
-  .answer .a{font-size:16px;line-height:1.35;color:#fff;font-weight:300}
+  .answer .a{font-size:16px;line-height:1.35;color:var(--ink);font-weight:300}
   .answer .dot{width:9px;height:9px;border-radius:50%}
 
   /* ---- toast ---- */
   .toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);z-index:9;text-align:center;opacity:0;transition:.4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
   .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  .toast .big{font-size:32px;font-weight:300;color:#fff}
-  .toast .big b{font-weight:500}
-  .toast .big span{color:var(--neon)}
+  .toast .card{background:var(--card);border:1px solid var(--line);border-radius:0;padding:22px 30px}
+  .toast .big{font-size:26px;font-weight:300;color:var(--ink)}
+  .toast .big b{font-weight:500;color:var(--projct-blue)}
   .toast .sub{margin-top:9px;font-size:11.5px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;font-weight:500}
 
-  .credit{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:4;font-size:9px;letter-spacing:.2em;color:#2c3350;text-transform:uppercase;pointer-events:none;font-weight:500}
+  .credit{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;font-size:9px;letter-spacing:.2em;color:#b7bbd0;text-transform:uppercase;pointer-events:none;font-weight:500}
 
-  @media(max-width:640px){
-    .title{font-size:20px;max-width:210px}.counter .n{font-size:24px}
-    .filters{bottom:96px}.hint{display:none}
+  @media(max-width:760px){
+    .title{font-size:32px;max-width:100%}
+    .head{padding:18px 18px;flex-direction:column;align-items:flex-start;gap:16px}
+    .head-right{align-self:flex-start}
+    .nav{left:18px;bottom:18px;right:18px;width:auto;max-width:none}
+    .chipRow{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+    .cta{display:none}
+    .hl-panel{width:100%;max-width:100%}
+    .hl-index{padding:190px 18px 300px}
+    .projct-tab{bottom:210px}
+    .projct-panel{bottom:210px;right:24px;width:210px}
   }
 </style>
 </head>
@@ -83,46 +174,102 @@
 <div id="app"></div>
 
 <div class="head">
-  <div>
-    <img class="logo" id="logo" src="PROJCT_LOGO_BLUE.svg" alt="PROJCT"
-         onerror="this.style.display='none';document.getElementById('logofb').style.display='block'">
-    <div class="logofb" id="logofb" style="display:none">PROJCT</div>
-    <div class="kicker">Better Options · 2026</div>
-    <div class="title">An emotional weather map of <span>who's answering</span></div>
+  <div class="head-left">
+    <div class="title">Collection of Voices. <b>2026</b></div>
   </div>
-  <div class="counter"><div class="n" id="count">0</div><div class="l">voices<br>  <span id="cities">0</span> cities</div></div>
+  <div class="head-right">
+    <button class="joinbtn" id="joinOpen">Join the survey</button>
+    <button class="statpill" id="statPill">
+      <span class="dotpulse"></span>
+      <b id="statCount">0</b> voices
+    </button>
+  </div>
 </div>
 
-<div class="filters">
-  <div class="lbl">Filter by feeling</div>
-  <div class="chip allc active" data-emo="all"><span class="swatch" style="background:#fff"></span>All feelings</div>
+<div class="nav">
+  <div class="nav-label">Explore the world by:</div>
+  <div class="modeToggle">
+    <button class="modeBtn active" data-mode="emotions">Emotions</button>
+    <button class="modeBtn" data-mode="voices">Voices</button>
+  </div>
+  <div class="chipRow" id="emoChips"></div>
+  <div class="chipRow" id="topicChips" style="display:none"></div>
+  <div class="viewToggle" id="viewToggle" style="display:none">
+    <span class="viewLbl">View as</span>
+    <button class="viewBtn active" data-view="globe">Globe</button>
+    <button class="viewBtn" data-view="index">Index</button>
+  </div>
 </div>
 
 <div class="cta">
-  <button class="addbtn" id="add">Add your voice <small>→ see where you land</small></button>
-  <button class="cardbtn" id="savecard">↓ Save your share card</button>
-  <div class="hint">Prototype with sample data. Real dots would flow in from Typeform responses.</div>
+  <button class="ghostbtn" id="add">Simulate a submission</button>
+  <button class="ghostbtn" id="savecard">Save share card</button>
+</div>
+
+<button class="projct-tab" id="projctTab" aria-expanded="false" aria-controls="projctPanel" aria-label="PROJCT">
+  <img class="tab-logo" src="PROJCT_LOGO_BLUE.svg" alt=""
+       onerror="this.outerHTML='<span style=\'font:500 12px &quot;Red Hat Display&quot;;letter-spacing:.22em;transform:rotate(-90deg);white-space:nowrap\'>PROJCT</span>'">
+</button>
+<div class="projct-panel" id="projctPanel">
+  <p>This is a PROJCT initiative. Want to know more?</p>
+  <a href="https://projct.co" target="_blank" rel="noopener">Read here →</a>
+</div>
+
+<div class="modalWrap" id="joinModal">
+  <div class="modalCard">
+    <button class="modalClose" id="joinClose" aria-label="Close">×</button>
+    <div class="eyebrow">Collection of Voices / 2026</div>
+    <h2>You help us shape <b>the vision of 2026.</b></h2>
+    <p>Eighteen questions, twenty minutes. Your answers join a living, worldwide archive, an honest read of what people are actually feeling right now.</p>
+    <a class="joinbtn" id="joinSurveyLink" href="#" target="_blank" rel="noopener">Join our survey</a>
+  </div>
+</div>
+
+<div class="hl-panel" id="hlPanel">
+  <button class="hl-close" id="hlClose" aria-label="Close">×</button>
+  <div class="hl-video"><div class="hl-play">▶</div></div>
+  <div class="hl-topic" id="hlTopic"></div>
+  <h3 class="hl-name" id="hlName"></h3>
+  <div class="hl-role" id="hlRole"></div>
+  <div class="hl-city" id="hlCity"></div>
+  <p class="hl-bio" id="hlBio"></p>
+  <div class="hl-links" id="hlLinks"></div>
+</div>
+
+<div class="hl-index" id="hlIndex">
+  <div class="hl-index-inner" id="hlIndexInner"></div>
 </div>
 
 <div class="answer" id="answer"></div>
 <div class="toast" id="toast"></div>
-<div class="credit">Prototype · drag to spin · zoom in to split a city into voices · click a node</div>
+<div class="credit">Drag to spin / zoom in to split a city into voices / click a node</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <script>
 // ============================================================
-//  PROJCT — Better Options : wireframe emotional globe
+//  PROJCT — Collection of Voices, 2026 : light wireframe globe
 // ============================================================
+const SURVEY_URL="https://projct.typeform.com/world2026";
+let voicesCount=247; // placeholder participant stat, wire to a real feed later
+
 const EMOTIONS = {
-  hope:        {label:"Hope",         color:0xe8ff00},
-  curiosity:   {label:"Curiosity",    color:0x35d6ff},
-  anxiety:     {label:"Anxiety",      color:0xff3d6e},
-  awe:         {label:"Awe",          color:0xa06bff},
-  determination:{label:"Determination",color:0xff8a2b},
+  hope:        {label:"Hope",         color:0xc9d400},
+  curiosity:   {label:"Curiosity",    color:0x2ab8dd},
+  anxiety:     {label:"Anxiety",      color:0xe23764},
+  awe:         {label:"Awe",          color:0x8a4fe8},
+  determination:{label:"Determination",color:0xe6740f},
   grief:       {label:"Grief",        color:0x2b6bff}
 };
 const EMO_KEYS = Object.keys(EMOTIONS);
+
+const TOPICS = {
+  technology: {label:"Technology", color:0x1a49e6},
+  innovation: {label:"Innovation", color:0x2ab8dd},
+  purpose:    {label:"Purpose",    color:0xe6740f},
+  culture:    {label:"Culture",    color:0x8a4fe8}
+};
+const TOPIC_KEYS = Object.keys(TOPICS);
 
 const CITIES = {
   "Hong Kong":[22.32,114.17],"London":[51.51,-0.13],"New York":[40.71,-74.0],
@@ -143,6 +290,42 @@ const ANSWERS = {
   grief:["I am mourning an internet that felt human.","We lost the plot somewhere around 2016.","Something quiet got worse and no one named it.","I miss being bored."]
 };
 
+// interviewees / featured voices, distinct from anonymous respondents
+const HIGHLIGHTS = [
+  {id:1,name:"Amara Osei",role:"Product designer & researcher",topic:"culture",
+   city:"Lagos",lat:CITIES["Lagos"][0],lon:CITIES["Lagos"][1],videoUrl:null,
+   bio:"Studies how digital tools shape everyday trust across West Africa. Believes culture moves faster online than any survey can capture.",
+   links:{site:"https://example.com/amara",instagram:"https://instagram.com/amaraosei",youtube:null}},
+  {id:2,name:"Jonas Weber",role:"Climate technologist",topic:"technology",
+   city:"Berlin",lat:CITIES["Berlin"][0],lon:CITIES["Berlin"][1],videoUrl:null,
+   bio:"Builds low-carbon infrastructure for cities that can't wait for perfect policy. Sees 2026 as the year pragmatism wins.",
+   links:{site:"https://example.com/jonas",instagram:null,youtube:"https://youtube.com/@jonasweber"}},
+  {id:3,name:"Priya Nair",role:"Founder, civic tech studio",topic:"purpose",
+   city:"Mumbai",lat:CITIES["Mumbai"][0],lon:CITIES["Mumbai"][1],videoUrl:null,
+   bio:"Works with local governments to make public services legible. Thinks purpose is a design problem before it's a mission statement.",
+   links:{site:"https://example.com/priya",instagram:"https://instagram.com/priyanair",youtube:"https://youtube.com/@priyanair"}},
+  {id:4,name:"Kenji Watanabe",role:"Robotics engineer",topic:"technology",
+   city:"Tokyo",lat:CITIES["Tokyo"][0],lon:CITIES["Tokyo"][1],videoUrl:null,
+   bio:"Designs assistive robotics for an ageing population. Wants machines that make people more independent, not less.",
+   links:{site:null,instagram:null,youtube:"https://youtube.com/@kenjiw"}},
+  {id:5,name:"Sofia Almeida",role:"Documentary filmmaker",topic:"culture",
+   city:"São Paulo",lat:CITIES["São Paulo"][0],lon:CITIES["São Paulo"][1],videoUrl:null,
+   bio:"Films long-form portraits of people rebuilding after loss. Interested in grief as a collective, not private, experience.",
+   links:{site:"https://example.com/sofia",instagram:"https://instagram.com/sofiaalmeida",youtube:null}},
+  {id:6,name:"Malik Johnson",role:"Urban planner",topic:"purpose",
+   city:"New York",lat:CITIES["New York"][0],lon:CITIES["New York"][1],videoUrl:null,
+   bio:"Redraws neighbourhoods around fifteen-minute living. Believes purpose scales when it's walkable.",
+   links:{site:"https://example.com/malik",instagram:null,youtube:null}},
+  {id:7,name:"Elena Petrova",role:"AI ethicist",topic:"innovation",
+   city:"Stockholm",lat:CITIES["Stockholm"][0],lon:CITIES["Stockholm"][1],videoUrl:null,
+   bio:"Advises on the boundary between automation and consent. Argues the most innovative choice is often the one you don't ship.",
+   links:{site:"https://example.com/elena",instagram:"https://instagram.com/elenapetrova",youtube:"https://youtube.com/@elenapetrova"}},
+  {id:8,name:"Noor Al-Sayed",role:"Social entrepreneur",topic:"innovation",
+   city:"Dubai",lat:CITIES["Dubai"][0],lon:CITIES["Dubai"][1],videoUrl:null,
+   bio:"Builds marketplaces for informal workers across the Gulf. Treats every new feature as a bet on someone else's dignity.",
+   links:{site:"https://example.com/noor",instagram:"https://instagram.com/noor.alsayed",youtube:null}}
+];
+
 function seededRandom(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
 const rnd=seededRandom(42);
 const cityNames=Object.keys(CITIES);
@@ -153,11 +336,17 @@ function makeRespondent(cityName,emo){
   const pool=ANSWERS[e];
   return {id:++idCounter,city:cityName,lat,lon,emo:e,text:pool[Math.floor(rnd()*pool.length)]};
 }
+function generateSampleRespondents(){
+  cityNames.forEach(city=>{
+    const n=3+Math.floor(rnd()*10);
+    for(let i=0;i<n;i++) respondents.push(makeRespondent(city));
+  });
+}
 
 // ---------------- THREE ----------------
 const app=document.getElementById('app');
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x05060a,0.05);
+scene.fog=new THREE.FogExp2(0xf5f7fc,0.05);
 const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);
 let camDist=3.4;
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -172,12 +361,10 @@ function llToVec(lat,lon,r=R){
   return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
 }
 
-// ---------------- WIREFRAME GLOBE (lines) ----------------
-// meridians + parallels as sun-shaded line segments
+// ---------------- WIREFRAME GLOBE (lines), tuned for a light background ----------------
 function buildGraticule(){
   const pos=[], norm=[];
   const pushSeg=(a,b)=>{pos.push(a.x,a.y,a.z,b.x,b.y,b.z);norm.push(a.x,a.y,a.z,b.x,b.y,b.z);};
-  // meridians every 15deg
   for(let lon=-180;lon<180;lon+=15){
     let prev=null;
     for(let lat=-90;lat<=90;lat+=3){
@@ -186,7 +373,6 @@ function buildGraticule(){
       prev=v;
     }
   }
-  // parallels every 15deg
   for(let lat=-75;lat<=75;lat+=15){
     let prev=null;
     for(let lon=-180;lon<=180;lon+=3){
@@ -199,12 +385,12 @@ function buildGraticule(){
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   g.setAttribute('aNorm',new THREE.Float32BufferAttribute(norm,3));
   const mat=new THREE.ShaderMaterial({
-    uniforms:{uSun:{value:sunDir},uDay:{value:new THREE.Color(0x3f68ff)},uNight:{value:new THREE.Color(0x0f1836)}},
+    uniforms:{uSun:{value:sunDir},uDay:{value:new THREE.Color(0x1a49e6)},uNight:{value:new THREE.Color(0xc7d0ef)}},
     vertexShader:`attribute vec3 aNorm;varying float vL;uniform vec3 uSun;
       void main(){float d=dot(normalize(aNorm),uSun);vL=smoothstep(-0.3,0.45,d);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
     fragmentShader:`varying float vL;uniform vec3 uDay;uniform vec3 uNight;
-      void main(){vec3 c=mix(uNight,uDay,vL);gl_FragColor=vec4(c,0.30+vL*0.55);}`,
+      void main(){vec3 c=mix(uNight,uDay,vL);gl_FragColor=vec4(c,0.14+vL*0.30);}`,
     transparent:true,depthWrite:false
   });
   return new THREE.LineSegments(g,mat);
@@ -212,7 +398,6 @@ function buildGraticule(){
 const graticule=buildGraticule();
 world.add(graticule);
 
-// bright equator + prime meridian accent rings
 function ring(lat,lon,color,op){
   const pts=[];
   if(lat!==null){for(let l=-180;l<=180;l+=2)pts.push(llToVec(lat,l,R*1.001));}
@@ -220,22 +405,27 @@ function ring(lat,lon,color,op){
   const g=new THREE.BufferGeometry().setFromPoints(pts);
   return new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));
 }
-world.add(ring(0,null,0x1a49e6,0.5));      // equator
-// solid inner shell so back lines read faintly
+world.add(ring(0,null,0x1a49e6,0.35));      // equator
+// solid inner shell, matched to the page background so the back hemisphere fades away
 const shell=new THREE.Mesh(new THREE.SphereGeometry(R*0.985,48,48),
-  new THREE.MeshBasicMaterial({color:0x060a16}));
+  new THREE.MeshBasicMaterial({color:0xf5f7fc}));
 world.add(shell);
 
 // ---------------- VOICE NODES (zoom level-of-detail) ----------------
-// Far view: one aggregate node per city (dominant emotion).
-// Close view: it blooms into one node per response, each its own emotion.
 let cityGroups={};
-const voiceLayer=new THREE.Group();world.add(voiceLayer);   // aggregate nodes
-const indLayer=new THREE.Group();world.add(indLayer);       // individual nodes
+const voiceLayer=new THREE.Group();world.add(voiceLayer);   // aggregate nodes, emotions mode
+const indLayer=new THREE.Group();world.add(indLayer);       // individual nodes, emotions mode
+const highlightLayer=new THREE.Group();world.add(highlightLayer); // interviewee nodes, voices mode
+
+// dot texture: soft colour core + a darker rim baked in, so even pale colours (e.g. hope)
+// stay legible against a white page once multiplied by the node's tint colour.
 const spriteTex=(()=>{const s=64,c=document.createElement('canvas');c.width=c.height=s;
-  const x=c.getContext('2d');const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
-  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');
+  const x=c.getContext('2d');
+  const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.95)');
+  g.addColorStop(.82,'rgba(150,150,150,.9)');g.addColorStop(1,'rgba(150,150,150,0)');
   x.fillStyle=g;x.fillRect(0,0,s,s);return new THREE.CanvasTexture(c);})();
+
 function dominantEmotion(list){const t={};list.forEach(r=>t[r.emo]=(t[r.emo]||0)+1);return Object.keys(t).sort((a,b)=>t[b]-t[a])[0];}
 function tangentBasis(n){
   const up=Math.abs(n.y)<0.99?new THREE.Vector3(0,1,0):new THREE.Vector3(1,0,0);
@@ -254,18 +444,16 @@ function rebuildVoices(){
     const home=llToVec(g.lat,g.lon,R*1.015);
     const sizeFor=n=>0.045+Math.min(n,25)*0.006;
     const size=sizeFor(g.list.length);
-    // aggregate node (shown when far)
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:col.clone(),transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:col.clone(),transparent:true,opacity:0.95,depthWrite:false}));
     sp.position.copy(home);sp.scale.set(size,size,size);
     sp.userData={city,emo,list:g.list,counts,base:size,baseAll:size,domColor:col,sizeFor,filterOpacity:0.95};
     voiceLayer.add(sp);g.agg=sp;g.emo=emo;
-    // individual nodes (fan out when close) — phyllotaxis in the tangent plane
     const nrm=home.clone().normalize();const [tu,tw]=tangentBasis(nrm);
     const shown=g.list.slice(0,80);
     g.inds=shown.map((r,k)=>{
       const ang=k*2.399963, rad=Math.min(0.03*Math.sqrt(k+0.6),0.17);
       const off=tu.clone().multiplyScalar(Math.cos(ang)*rad).add(tw.clone().multiplyScalar(Math.sin(ang)*rad));
-      const isp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:new THREE.Color(EMOTIONS[r.emo].color),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+      const isp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:new THREE.Color(EMOTIONS[r.emo].color),transparent:true,opacity:0,depthWrite:false}));
       isp.position.copy(home);isp.scale.setScalar(0.028);
       isp.userData={city,resp:r,home:home.clone(),off,base:0.03,filterOn:1};
       indLayer.add(isp);return isp;
@@ -273,10 +461,23 @@ function rebuildVoices(){
   });
   updateCounter();
 }
-function updateCounter(){document.getElementById('count').textContent=respondents.length;document.getElementById('cities').textContent=Object.keys(cityGroups).length;}
+function buildHighlights(){
+  while(highlightLayer.children.length)highlightLayer.remove(highlightLayer.children[0]);
+  HIGHLIGHTS.forEach(h=>{
+    const pos=llToVec(h.lat,h.lon,R*1.02);
+    const col=new THREE.Color(TOPICS[h.topic].color);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:col,transparent:true,opacity:0,depthWrite:false}));
+    sp.position.copy(pos);sp.scale.setScalar(0.07);
+    sp.userData={h,base:0.07,filterOn:1};
+    highlightLayer.add(sp);
+  });
+}
+buildHighlights();
+function updateCounter(){
+  document.getElementById('statCount').textContent=voicesCount;
+}
 
 // ---- turn a free-text feeling into one of the six emotions ----
-// used for the instant landing moment (?feel=) before the sheet's AI classifier catches up
 const EMO_LEXICON = {
   hope:         ["hope","hopeful","optimis","better","future","possib","faith","bright","forward","promis","dream","change","build","light"],
   curiosity:    ["curious","curiosity","wonder","question","explore","interest","learn","discover","what if","why","how","experiment","fascinat"],
@@ -287,7 +488,7 @@ const EMO_LEXICON = {
 };
 function classifyEmotion(text){
   const t = (text || "").toLowerCase();
-  let best = "curiosity", bestScore = 0;                 // sensible default
+  let best = "curiosity", bestScore = 0;
   for(const emo in EMO_LEXICON){
     let s = 0;
     for(const w of EMO_LEXICON[emo]) if(t.includes(w)) s++;
@@ -296,29 +497,28 @@ function classifyEmotion(text){
   return best;
 }
 
-async function loadResponses(){
-  const API_URL = "https://script.google.com/macros/s/AKfycbxVui4S0H3hNQVtWKqgeG0OFjO164KR35YTMo57LtC5CWZ5mpqHPKDUC51vACNXyEXT/exec";
-  try{
-    const list = await fetch(API_URL).then(r => r.json());
-    respondents = list;
-    idCounter = list.length;      // new arrivals continue the id count
-    rebuildVoices();
-    applyFilter();
-  }catch(e){ console.error("load failed", e); }
-}
-loadResponses();
-setInterval(loadResponses, 30000);
+generateSampleRespondents();
+rebuildVoices();
 
-// ---------------- FILTER CHIPS ----------------
-const filterBox=document.querySelector('.filters');
-let activeFilter='all';
-EMO_KEYS.forEach(k=>{const c=document.createElement('div');c.className='chip';c.dataset.emo=k;
+// ---------------- NAV: mode (Emotions / Voices), filters, view ----------------
+let mode='emotions';        // 'emotions' | 'voices'
+let voicesView='globe';     // 'globe' | 'index'
+let activeFilter='all';     // emotion filter
+let activeTopic='all';      // topic filter
+let modeTarget=0, modeT=0;  // 0 = emotions fully shown, 1 = voices fully shown
+
+const emoChipsBox=document.getElementById('emoChips');
+const emoAll=document.createElement('button');
+emoAll.className='chip active';emoAll.dataset.emo='all';
+emoAll.innerHTML='<span class="swatch" style="background:#0b0e1a"></span>All feelings';
+emoChipsBox.appendChild(emoAll);
+EMO_KEYS.forEach(k=>{const c=document.createElement('button');c.className='chip';c.dataset.emo=k;
   const hex='#'+EMOTIONS[k].color.toString(16).padStart(6,'0');
-  c.innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+EMOTIONS[k].label;filterBox.appendChild(c);});
-filterBox.addEventListener('click',e=>{const chip=e.target.closest('.chip');if(!chip)return;
-  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');activeFilter=chip.dataset.emo;applyFilter();});
+  c.innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+EMOTIONS[k].label;emoChipsBox.appendChild(c);});
+emoChipsBox.addEventListener('click',e=>{const chip=e.target.closest('.chip');if(!chip)return;
+  emoChipsBox.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');
+  activeFilter=chip.dataset.emo;applyFilter();});
 function applyFilter(){
-  // aggregate nodes: recolor + resize (actual opacity applied per-frame with LOD)
   voiceLayer.children.forEach(sp=>{
     const u=sp.userData;
     if(activeFilter==='all'){sp.material.color.copy(u.domColor);u.filterOpacity=0.95;u.base=u.baseAll;return;}
@@ -326,10 +526,55 @@ function applyFilter(){
     if(n===0){u.filterOpacity=0;u.base=0.0001;return;}
     sp.material.color.set(EMOTIONS[activeFilter].color);u.filterOpacity=0.98;u.base=u.sizeFor(n);
   });
-  // individual nodes: keep own color, fade the ones that don't match
   indLayer.children.forEach(isp=>{
     isp.userData.filterOn=(activeFilter==='all'||isp.userData.resp.emo===activeFilter)?1:0;
   });
+}
+applyFilter();
+
+const topicChipsBox=document.getElementById('topicChips');
+const topicAll=document.createElement('button');
+topicAll.className='chip active';topicAll.dataset.topic='all';
+topicAll.innerHTML='<span class="swatch" style="background:#0b0e1a"></span>All voices';
+topicChipsBox.appendChild(topicAll);
+TOPIC_KEYS.forEach(k=>{const c=document.createElement('button');c.className='chip';c.dataset.topic=k;
+  const hex='#'+TOPICS[k].color.toString(16).padStart(6,'0');
+  c.innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+TOPICS[k].label;topicChipsBox.appendChild(c);});
+topicChipsBox.addEventListener('click',e=>{const chip=e.target.closest('.chip');if(!chip)return;
+  topicChipsBox.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');
+  activeTopic=chip.dataset.topic;applyTopicFilter();});
+function applyTopicFilter(){
+  highlightLayer.children.forEach(sp=>{
+    sp.userData.filterOn=(activeTopic==='all'||sp.userData.h.topic===activeTopic)?1:0;
+  });
+  refreshIndexFilter();
+}
+
+document.querySelectorAll('.modeBtn').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.modeBtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  emoChipsBox.style.display=m==='emotions'?'flex':'none';
+  topicChipsBox.style.display=m==='voices'?'flex':'none';
+  document.getElementById('viewToggle').style.display=m==='voices'?'flex':'none';
+  modeTarget=m==='voices'?1:0;
+  if(m==='emotions'){voicesView='globe';setView('globe',true);closeHighlightPanel();}
+  hideAnswer();
+}
+
+document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>setView(btn.dataset.view)));
+function setView(v,silent){
+  voicesView=v;
+  document.querySelectorAll('.viewBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  const idx=document.getElementById('hlIndex');
+  if(v==='index'){
+    idx.style.display='block';
+    requestAnimationFrame(()=>idx.classList.add('in'));
+    idx.classList.add('show');
+  }else{
+    idx.classList.remove('in');
+    setTimeout(()=>{if(voicesView!=='index')idx.classList.remove('show')},280);
+  }
 }
 
 // ---------------- INTERACTION ----------------
@@ -351,22 +596,108 @@ dom.addEventListener('pointerdown',e=>downPos=[e.clientX,e.clientY]);
 dom.addEventListener('pointerup',e=>{if(!downPos)return;
   if(Math.hypot(e.clientX-downPos[0],e.clientY-downPos[1])>6)return;
   mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(mouse,camera);
-  const targets=[...indLayer.children,...voiceLayer.children];  // prefer individuals when visible
+  if(mode==='voices'){
+    const hits=ray.intersectObjects(highlightLayer.children,false).filter(h=>h.object.material.opacity>0.2);
+    if(hits.length)openHighlightPanel(hits[0].object.userData.h);
+    return;
+  }
+  const targets=[...indLayer.children,...voiceLayer.children];
   const hits=ray.intersectObjects(targets,false).filter(h=>h.object.material.opacity>0.2);
   if(hits.length)showAnswer(hits[0].object,e.clientX,e.clientY);else hideAnswer();});
 
 const answerEl=document.getElementById('answer');
 function showAnswer(sp,x,y){const u=sp.userData;
   let r,city,meta;
-  if(u.resp){ r=u.resp; city=u.city; meta=''; }                          // clicked one person
-  else{ const list=u.list; r=list[Math.floor(Math.random()*list.length)]; city=u.city; meta=' · '+list.length+' here'; }
+  if(u.resp){ r=u.resp; city=u.city; meta=''; }
+  else{ const list=u.list; r=list[Math.floor(Math.random()*list.length)]; city=u.city; meta=' / '+list.length+' here'; }
   const hex='#'+EMOTIONS[r.emo].color.toString(16).padStart(6,'0');
-  answerEl.innerHTML='<div class="who"><span class="dot" style="background:'+hex+'"></span>Voice #'+r.id+' · <span class="em">'+city+'</span>'+meta+'</div><div class="q">Feeling most intensely: <b style="color:'+hex+'">'+EMOTIONS[r.emo].label+'</b></div><div class="a">'+r.text+'</div>';
+  answerEl.innerHTML='<div class="who"><span class="dot" style="background:'+hex+'"></span>Voice #'+r.id+' / <span class="em">'+city+'</span>'+meta+'</div><div class="q">Feeling most intensely: <b style="color:'+hex+'">'+EMOTIONS[r.emo].label+'</b></div><div class="a">'+r.text+'</div>';
   answerEl.style.left=Math.min(x+16,innerWidth-320)+'px';answerEl.style.top=Math.min(y+8,innerHeight-160)+'px';
   answerEl.classList.add('show');}
 function hideAnswer(){answerEl.classList.remove('show');}
 
-// ---------------- SUBMIT MOMENT ----------------
+// ---------------- HIGHLIGHT PANEL ----------------
+const hlPanel=document.getElementById('hlPanel');
+function openHighlightPanel(h){
+  const hex='#'+TOPICS[h.topic].color.toString(16).padStart(6,'0');
+  document.getElementById('hlTopic').innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+TOPICS[h.topic].label;
+  document.getElementById('hlName').textContent=h.name;
+  document.getElementById('hlRole').textContent=h.role;
+  document.getElementById('hlCity').textContent=h.city;
+  document.getElementById('hlBio').textContent=h.bio;
+  const linksBox=document.getElementById('hlLinks');
+  linksBox.innerHTML='';
+  const linkLabels={site:'Website',instagram:'Instagram',youtube:'YouTube'};
+  let any=false;
+  Object.keys(linkLabels).forEach(k=>{
+    if(h.links && h.links[k]){any=true;
+      const a=document.createElement('a');a.href=h.links[k];a.target='_blank';a.rel='noopener';a.textContent=linkLabels[k];
+      linksBox.appendChild(a);}
+  });
+  if(!any){const s=document.createElement('span');s.className='none';s.textContent='No public links yet.';linksBox.appendChild(s);}
+  hlPanel.classList.add('show');
+}
+function closeHighlightPanel(){hlPanel.classList.remove('show');}
+document.getElementById('hlClose').addEventListener('click',closeHighlightPanel);
+
+// ---------------- HIGHLIGHTS INDEX: an editorial list, led by topic ----------------
+const hlIndexInner=document.getElementById('hlIndexInner');
+TOPIC_KEYS.forEach(topicKey=>{
+  const members=HIGHLIGHTS.filter(h=>h.topic===topicKey);
+  if(!members.length)return;
+  const hex='#'+TOPICS[topicKey].color.toString(16).padStart(6,'0');
+  const group=document.createElement('section');
+  group.className='hl-group';group.dataset.topic=topicKey;
+  const title=document.createElement('div');
+  title.className='hl-group-title';
+  title.innerHTML='<span class="swatch" style="background:'+hex+'"></span><h2>'+TOPICS[topicKey].label+'</h2>';
+  group.appendChild(title);
+  members.forEach(h=>{
+    const row=document.createElement('button');
+    row.className='hl-row';
+    row.innerHTML='<span class="hl-row-name">'+h.name+'</span><span class="hl-row-meta">'+h.role+' / '+h.city+'</span>';
+    row.addEventListener('click',()=>openHighlightPanel(h));
+    group.appendChild(row);
+  });
+  hlIndexInner.appendChild(group);
+});
+function refreshIndexFilter(){
+  hlIndexInner.querySelectorAll('.hl-group').forEach(g=>{
+    g.classList.toggle('hidden',!(activeTopic==='all'||g.dataset.topic===activeTopic));
+  });
+}
+
+// ---------------- PROJCT vertical tab ----------------
+const projctTab=document.getElementById('projctTab');
+const projctPanel=document.getElementById('projctPanel');
+projctTab.addEventListener('click',()=>{
+  const show=!projctPanel.classList.contains('show');
+  projctPanel.classList.toggle('show',show);
+  projctTab.setAttribute('aria-expanded',show?'true':'false');
+});
+document.addEventListener('click',e=>{
+  if(!projctPanel.contains(e.target)&&!projctTab.contains(e.target)&&projctPanel.classList.contains('show')){
+    projctPanel.classList.remove('show');projctTab.setAttribute('aria-expanded','false');
+  }
+});
+
+// ---------------- JOIN SURVEY MODAL ----------------
+const joinModal=document.getElementById('joinModal');
+document.getElementById('joinSurveyLink').href=SURVEY_URL;
+function openJoinModal(){joinModal.classList.add('show');}
+function closeJoinModal(){joinModal.classList.remove('show');}
+document.getElementById('joinOpen').addEventListener('click',openJoinModal);
+document.getElementById('statPill').addEventListener('click',openJoinModal);
+document.getElementById('joinClose').addEventListener('click',closeJoinModal);
+joinModal.addEventListener('click',e=>{if(e.target===joinModal)closeJoinModal();});
+
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  closeJoinModal();closeHighlightPanel();
+  projctPanel.classList.remove('show');projctTab.setAttribute('aria-expanded','false');
+});
+
+// ---------------- SUBMIT MOMENT (prototype simulation) ----------------
 let flyTarget=null,flying=0;const toast=document.getElementById('toast');
 let lastVoice=null;
 document.getElementById('add').addEventListener('click',()=>{
@@ -381,15 +712,13 @@ document.getElementById('add').addEventListener('click',()=>{
   const [lat,lon]=CITIES[city];
   targetY=-(lon+180)*Math.PI/180-Math.PI*0.5;targetX=Math.max(-1.0,Math.min(1.0,lat*Math.PI/180));
   flyTarget=1.9;flying=1;
-  toast.innerHTML='<div class="big">You\'re now <b><span>part of this</span></b></div><div class="sub">Voice #'+r.id+' · '+city+' · feeling '+EMOTIONS[emo].label+'</div>';
+  toast.innerHTML='<div class="card"><div class="big">You\'re now <b>part of this</b></div><div class="sub">Voice #'+r.id+' / '+city+' / feeling '+EMOTIONS[emo].label+'</div></div>';
   toast.classList.add('show');
   clearTimeout(window._tt);window._tt=setTimeout(()=>{toast.classList.remove('show');flyTarget=null;},3400);
 });
 
 // ---------------- SHARE CARD ----------------
-const SURVEY_URL="https://projct.typeform.com/world2026";
 const BLUE="#1a49e6", NEON="#e8ff00", BRAND_BLUE="#0e50c8";
-// PROJCT wordmark, traced straight from PROJCT_LOGO_BLUE.svg (viewBox 0 0 1200 239.57)
 const LOGO_PATHS=[
   "M173.62,84.3c0,49.75-17.05,83.16-92.2,83.16H13.92v70.63H0V1.49h81.42c75.15,0,92.2,33.05,92.2,82.81ZM159.7,84.3c0-60.19-30.97-68.89-78.29-68.89H13.92v138.13h67.5c47.32,0,78.29-10.09,78.29-69.24Z",
   "M340.62,141.36h37.92v96.73h-13.92v-88.03h-142.31v88.03h-13.92V1.49h77.94c75.15,0,92.2,33.05,92.2,75.85,0,36.53-20.53,52.54-37.92,58.45v5.57ZM286.35,136.14c50.8,0,78.29-10.09,78.29-58.8,0-53.24-30.97-61.93-78.29-61.93h-64.02v120.73h64.02Z",
@@ -429,37 +758,29 @@ async function renderCard(voice){
   const emoHex=hexEmo(v.emo), emoLabel=EMOTIONS[v.emo].label;
   c.textBaseline="alphabetic";
 
-  // background — solid signature PROJCT blue, no gradient
   c.fillStyle=BRAND_BLUE;c.fillRect(0,0,W,H);
 
-  // ---- globe motif (kept compact, upper zone only) ----
   const nx=W/2, ny=430, RAD=170;
   c.save();c.translate(nx,ny);c.strokeStyle="rgba(255,255,255,0.22)";c.lineWidth=1.4;
   for(let i=1;i<=4;i++){c.beginPath();c.ellipse(0,0,RAD,RAD*(i/4),0,0,Math.PI*2);c.stroke();}
   for(let i=0;i<5;i++){c.save();c.rotate(i*Math.PI/5);c.beginPath();c.ellipse(0,0,RAD*0.34,RAD,0,0,Math.PI*2);c.stroke();c.restore();}
   c.restore();
-  // node glow
   const glow=c.createRadialGradient(nx,ny,0,nx,ny,110);
   glow.addColorStop(0,emoHex);glow.addColorStop(0.28,emoHex);glow.addColorStop(1,"rgba(0,0,0,0)");
   c.globalCompositeOperation="lighter";c.fillStyle=glow;c.beginPath();c.arc(nx,ny,110,0,Math.PI*2);c.fill();
   c.globalCompositeOperation="source-over";
   c.fillStyle="#fff";c.beginPath();c.arc(nx,ny,9,0,Math.PI*2);c.fill();
 
-  // ---- wordmark (top) ----
   c.textAlign="center";
   drawLogo(c,W/2,108,240,"#ffffff");
-  c.fillStyle="rgba(255,255,255,0.68)";c.font='500 19px '+FR;letterSpaced(c,"BETTER OPTIONS · 2026",W/2,170,6);
+  c.fillStyle="rgba(255,255,255,0.68)";c.font='500 19px '+FR;letterSpaced(c,"COLLECTION OF VOICES / 2026",W/2,170,6);
 
-  // ---- eyebrow ----
   c.fillStyle="rgba(255,255,255,0.62)";c.font='500 22px '+FR;letterSpaced(c,"ONE OF "+respondents.length+" VOICES WORLDWIDE",W/2,672,4);
 
-  // ---- headline ----
   c.fillStyle="#fff";c.font='300 66px '+FR;c.fillText("I'm now part of it.",W/2,752);
 
-  // ---- voice line ----
-  c.fillStyle="#c9cee0";c.font='500 30px '+FR;letterSpaced(c,"VOICE #"+v.id+"   ·   "+v.city.toUpperCase(),W/2,814,3);
+  c.fillStyle="#c9cee0";c.font='500 30px '+FR;letterSpaced(c,"VOICE #"+v.id+"   /   "+v.city.toUpperCase(),W/2,814,3);
 
-  // ---- feeling chip ----
   c.font='500 26px '+FR;const chipTxt="FEELING "+emoLabel.toUpperCase();
   const tW=c.measureText(chipTxt).width, pad=36,dotR=7,gap=16;
   const chipW=pad+dotR*2+gap+tW+pad, x0=W/2-chipW/2, cy=884;
@@ -470,14 +791,11 @@ async function renderCard(voice){
   c.fillText(chipTxt,x0+pad+dotR*2+gap,cy);
   c.textAlign="center";c.textBaseline="alphabetic";
 
-  // ---- question ----
   c.fillStyle="rgba(255,255,255,0.7)";c.font='300 36px '+FR;
   wrapCenter(c,'"Do we still have better options?"',W/2,1000,780,46);
 
-  // ---- divider ----
   c.strokeStyle="rgba(255,255,255,0.20)";c.lineWidth=1;c.beginPath();c.moveTo(80,1108);c.lineTo(W-80,1108);c.stroke();
 
-  // ---- QR + CTA (fits inside 1350) ----
   const qs=156, qx=80, qy=1148;
   const qr=new QRious({value:SURVEY_URL,size:qs,background:"#ffffff",foreground:"#05060a",level:"H"});
   c.fillStyle="#fff";rrect(c,qx,qy,qs+22,qs+22,16);c.fill();
@@ -485,24 +803,23 @@ async function renderCard(voice){
   const tx=qx+qs+62;
   c.textAlign="left";
   c.fillStyle=NEON;c.font='500 40px '+FR;c.fillText("Add your voice",tx,1198);
-  c.fillStyle="#c9cee0";c.font='300 28px '+FR;c.fillText("18 questions · 20 minutes",tx,1244);
+  c.fillStyle="#c9cee0";c.font='300 28px '+FR;c.fillText("18 questions / 20 minutes",tx,1244);
   c.fillStyle="rgba(255,255,255,0.55)";c.font='500 24px '+FR;c.fillText("projct.typeform.com/world2026",tx,1290);
   c.textAlign="center";
   return cv;
 }
 
-// ---- preview modal ----
 (function buildModal(){
   const st=document.createElement('style');
   st.textContent=`
-  #cardModal{position:fixed;inset:0;z-index:20;background:rgba(3,4,9,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
+  #cardModal{position:fixed;inset:0;z-index:20;background:rgba(11,14,26,.55);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px}
   #cardModal.show{display:flex}
-  #cardImg{max-height:74vh;max-width:90vw;border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.08)}
+  #cardImg{max-height:74vh;max-width:90vw;border-radius:0;border:1px solid rgba(255,255,255,.1)}
   .cardactions{display:flex;gap:12px}
-  .cardactions button{font-family:"Red Hat Display",sans-serif;font-weight:500;font-size:15px;padding:13px 26px;border-radius:40px;cursor:pointer;border:none}
-  #cardSave{background:var(--projct-blue);color:#fff;box-shadow:0 6px 30px rgba(26,73,230,.45)}
-  #cardClose{background:transparent;color:#c9cee0;border:1px solid rgba(255,255,255,.2)}
-  .cardtip{font-family:"Red Hat Display",sans-serif;font-size:13px;color:#8b93ad;letter-spacing:.02em}`;
+  .cardactions button{font-family:"Red Hat Display",sans-serif;font-weight:500;font-size:15px;padding:13px 26px;border-radius:0;cursor:pointer;border:none}
+  #cardSave{background:var(--projct-blue);color:#fff}
+  #cardClose{background:#fff;color:#0b0e1a;border:1px solid rgba(255,255,255,.3)}
+  .cardtip{font-family:"Red Hat Display",sans-serif;font-size:13px;color:#e9ecf5;letter-spacing:.02em}`;
   document.head.appendChild(st);
   const m=document.createElement('div');m.id="cardModal";
   m.innerHTML='<img id="cardImg" alt="Your PROJCT card"><div class="cardactions"><button id="cardSave">↓ Save image</button><button id="cardClose">Close</button></div><div class="cardtip">Post it to your story and tag @projct</div>';
@@ -534,7 +851,7 @@ document.getElementById('cardSave').addEventListener('click',downloadCard);
   const city=p.get('city');
   const wantCard=p.get('card')==='1';
   if(!city && !wantCard) return;
-  const feel=p.get('feel');   // raw free-text answer straight off the Typeform redirect
+  const feel=p.get('feel');
   const emo=(p.get('emo')&&EMOTIONS[p.get('emo')]) ? p.get('emo')
           : feel ? classifyEmotion(feel)
           : EMO_KEYS[Math.floor(Math.random()*EMO_KEYS.length)];
@@ -553,7 +870,6 @@ document.getElementById('cardSave').addEventListener('click',downloadCard);
       flyTarget=1.9;flying=1;}
     lastVoice=voice;
   }else{ voice=null; }
-  // let the fly-to breathe, then present the card
   setTimeout(()=>showCard(voice), city?2200:400);
 })();
 
@@ -567,20 +883,28 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
   camera.position.set(0,0,camDist);camera.lookAt(0,0,0);
   sunDir.set(Math.cos(t*0.05),0.35,Math.sin(t*0.05)).normalize();
   graticule.material.uniforms.uSun.value.copy(sunDir);
-  // zoom level-of-detail: far -> aggregate, close -> individuals
+
+  modeT+=(modeTarget-modeT)*0.08;
+  const emoVis=1-modeT, hlVis=modeT;
+
   const lodAgg=THREE.MathUtils.smoothstep(camDist,2.05,2.85); // 0 close .. 1 far
   const lodInd=1-lodAgg;
   voiceLayer.children.forEach((sp,i)=>{const u=sp.userData;
     const tw=0.9+Math.sin(t*2.2+i*1.3)*0.12;let s=u.base*tw;
     if(u.pulse){u.pulse*=0.94;s*=1+u.pulse*2.2;if(u.pulse<0.02)u.pulse=0;}
     sp.scale.set(s,s,s);
-    sp.material.opacity=(u.filterOpacity!=null?u.filterOpacity:0.95)*lodAgg;});
+    sp.material.opacity=(u.filterOpacity!=null?u.filterOpacity:0.95)*lodAgg*emoVis;});
   indLayer.children.forEach((isp,i)=>{const u=isp.userData;
-    isp.position.copy(u.home).addScaledVector(u.off,lodInd);   // fan out as we zoom in
+    isp.position.copy(u.home).addScaledVector(u.off,lodInd);
     const tw=0.9+Math.sin(t*2.6+i*1.7)*0.14;let s=u.base*tw;
     if(u.pulse){u.pulse*=0.94;s*=1+u.pulse*2.4;if(u.pulse<0.02)u.pulse=0;}
     isp.scale.setScalar(s);
-    isp.material.opacity=0.96*u.filterOn*lodInd;});
+    isp.material.opacity=0.96*u.filterOn*lodInd*emoVis;});
+  highlightLayer.children.forEach((sp,i)=>{const u=sp.userData;
+    const tw=0.92+Math.sin(t*1.8+i*1.9)*0.1;const s=u.base*tw;
+    sp.scale.set(s,s,s);
+    sp.material.opacity=0.98*u.filterOn*hlVis;});
+
   renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
