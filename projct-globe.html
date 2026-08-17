@@ -80,7 +80,7 @@
   .projct-panel{position:fixed;right:24px;bottom:150px;z-index:8;width:250px;background:var(--card);
     border:1px solid var(--line);border-radius:0;padding:20px 22px;
     transform:translateX(100%);opacity:0;pointer-events:none;
-    transition:.32s cubic-bezier(.2,.8,.2,1)}
+    transition:.48s cubic-bezier(.2,.8,.2,1)}
   .projct-panel.show{transform:translateX(0);opacity:1;pointer-events:auto}
   .projct-panel p{font-size:13px;line-height:1.5;color:var(--ink)}
   .projct-panel a{display:inline-block;margin-top:10px;color:var(--projct-blue);font-size:12.5px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--projct-blue)}
@@ -100,7 +100,7 @@
   /* ---- highlight right-side panel ---- */
   .hl-panel{position:fixed;top:0;right:0;height:100%;width:380px;max-width:88vw;background:var(--card);
     border-left:1px solid var(--line);z-index:15;
-    padding:26px 26px 30px;overflow-y:auto;transform:translateX(100%);transition:.35s cubic-bezier(.2,.8,.2,1)}
+    padding:26px 26px 30px;overflow-y:auto;transform:translateX(100%);transition:.5s cubic-bezier(.2,.8,.2,1)}
   .hl-panel.show{transform:translateX(0)}
   .hl-close{position:absolute;top:18px;right:18px;background:transparent;border:none;font-size:20px;color:var(--dim);cursor:pointer;padding:6px}
   .hl-close:hover{color:var(--ink)}
@@ -120,7 +120,7 @@
 
   /* ---- highlights index: an editorial list, grouped and led by topic ---- */
   .hl-index{position:absolute;inset:0;z-index:3;background:var(--bg);display:none;overflow-y:auto;
-    padding:230px 28px 260px;opacity:0;transform:translateY(8px);transition:.28s cubic-bezier(.2,.8,.2,1)}
+    padding:230px 28px 260px;opacity:0;transform:translateY(8px);transition:.4s cubic-bezier(.2,.8,.2,1)}
   .hl-index.show{display:block}
   .hl-index.in{opacity:1;transform:translateY(0)}
   .hl-index-inner{max-width:760px;margin:0 auto}
@@ -135,7 +135,91 @@
   .hl-row:hover{background:rgba(26,73,230,.045)}
   .hl-row:hover .hl-row-name{color:var(--projct-blue)}
   .hl-row-name{font-size:21px;font-weight:500;color:var(--ink);transition:.15s;white-space:nowrap}
-  .hl-row-meta{font-size:13px;color:var(--dim);font-style:italic;text-align:right}
+  .hl-row-meta{font-size:12.5px;color:var(--dim);letter-spacing:.01em;text-align:right}
+
+  /* ---- threads feed (statement cards) ---- */
+  .feed-toolbar{position:sticky;top:0;background:var(--bg);padding-bottom:16px;margin-bottom:8px;z-index:1}
+  .sortRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .feed-card{display:block;width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    padding:20px 2px;cursor:pointer;text-align:left;transition:.15s}
+  .feed-card:hover{background:rgba(26,73,230,.045)}
+  .feed-quote{font-size:19px;line-height:1.4;color:var(--ink);font-weight:300}
+  .feed-quote:before{content:"\201C"}.feed-quote:after{content:"\201D"}
+  .feed-meta{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:11.5px;color:var(--dim)}
+  .feed-style{display:inline-flex;align-items:center;gap:6px;letter-spacing:.08em;text-transform:uppercase}
+  .feed-style .swatch{width:7px;height:7px;border-radius:50%}
+  .feed-count{margin-left:auto;font-weight:500;color:var(--ink)}
+
+  /* ---- discussion panel (threads) ---- */
+  .thread-panel{position:fixed;top:0;right:0;height:100%;width:420px;max-width:92vw;background:var(--card);
+    border-left:1px solid var(--line);z-index:16;
+    padding:26px 26px 30px;overflow-y:auto;transform:translateX(100%);transition:.5s cubic-bezier(.2,.8,.2,1)}
+  .thread-panel.show{transform:translateX(0)}
+  .tp-header{padding-right:34px}
+  .tp-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .tp-name{font-size:19px;font-weight:500;color:var(--ink)}
+  .tp-city{font-size:13px;color:var(--dim)}
+  .tp-meta-row{margin-top:8px;display:flex;align-items:center;justify-content:space-between}
+  .tp-style{display:inline-flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:500}
+  .tp-style .swatch{width:8px;height:8px;border-radius:50%}
+  .tp-count{font-size:11px;color:var(--dim)}
+  .tp-qlabel{margin-top:26px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:500}
+  .tp-statement{position:relative;margin-top:22px;padding-top:8px;
+    font-size:25px;line-height:1.42;color:var(--ink);font-weight:300;letter-spacing:-.006em}
+  .tp-statement::before{content:"\201C";position:absolute;left:-3px;top:-20px;
+    font-family:Georgia,"Times New Roman",serif;font-size:58px;font-weight:700;
+    color:rgba(26,73,230,.15);line-height:1;pointer-events:none}
+  .tp-composer{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+  .tp-input{width:100%;resize:vertical;min-height:64px;border:1px solid var(--line);background:var(--bg);
+    padding:11px 13px;font-family:inherit;font-size:14px;color:var(--ink);border-radius:0}
+  .tp-input:focus{outline:none;border-color:var(--projct-blue)}
+  .tp-composer-row{margin-top:8px;display:flex;align-items:center;gap:10px}
+  .tp-name-input{flex:1;border:1px solid var(--line);background:var(--bg);padding:9px 12px;font-family:inherit;
+    font-size:12.5px;color:var(--ink);border-radius:0}
+  .tp-name-input:focus{outline:none;border-color:var(--projct-blue)}
+  .tp-post{background:var(--projct-blue);color:#fff;border:none;padding:10px 20px;border-radius:0;
+    font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:.18s}
+  .tp-post:disabled{background:var(--line);color:var(--dim);cursor:default}
+  .tp-counter{margin-top:6px;text-align:right;font-size:10.5px;color:var(--dim)}
+  .tp-warn{display:none;margin-top:10px;padding:10px 12px;background:rgba(226,55,100,.07);border:1px solid rgba(226,55,100,.25);font-size:12px;color:var(--ink);line-height:1.5}
+  .tp-postanyway{background:none;border:none;padding:0;color:var(--projct-blue);font-weight:500;cursor:pointer;text-decoration:underline;font-size:12px}
+
+  .tp-thread{margin-top:26px}
+  .tp-empty{padding:24px 0;color:var(--dim);font-size:14px}
+  .tp-comment{padding:16px 0;border-top:1px solid var(--line)}
+  .tp-c-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .tp-c-author{font-size:13px;font-weight:500;color:var(--ink)}
+  .tp-you{margin-left:2px;font-size:9.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--projct-blue)}
+  .tp-c-time{font-size:11px;color:var(--dim);white-space:nowrap}
+  .tp-c-body{margin-top:6px;font-size:14px;line-height:1.55;color:var(--ink);font-weight:300}
+  .tp-c-actions{margin-top:8px;display:flex;gap:14px}
+  .tp-c-actions button{background:none;border:none;padding:0;font-size:11px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--dim);cursor:pointer;font-weight:500}
+  .tp-c-actions button:hover{color:var(--projct-blue)}
+  .tp-replies{margin-top:6px;margin-left:20px;padding-left:16px;border-left:1px solid var(--line)}
+  .tp-reply{padding:14px 0;border-top:1px solid var(--line)}
+  .tp-reply:first-child{border-top:none}
+  .tp-reply-box{margin-top:10px}
+  .tp-reply-input{width:100%;resize:vertical;min-height:44px;border:1px solid var(--line);background:var(--bg);
+    padding:9px 11px;font-family:inherit;font-size:13px;color:var(--ink);border-radius:0}
+  .tp-reply-input:focus{outline:none;border-color:var(--projct-blue)}
+  .tp-reply-row{margin-top:6px;display:flex;justify-content:flex-end;gap:8px}
+  .tp-reply-row button{border-radius:0;font-size:11.5px;font-weight:500;cursor:pointer;padding:7px 14px;font-family:inherit}
+  .tp-reply-cancel{background:transparent;border:1px solid var(--line);color:var(--dim)}
+  .tp-reply-post{background:var(--projct-blue);border:none;color:#fff}
+  .tp-reply-post:disabled{background:var(--line);color:var(--dim)}
+  .tp-more{margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--dim);
+    padding:9px 16px;font-size:12px;font-weight:500;cursor:pointer;border-radius:0;width:100%}
+  .tp-more:hover{border-color:var(--projct-blue);color:var(--projct-blue)}
+
+  /* ---- hover preview (statement nodes) ---- */
+  .node-tip{position:absolute;z-index:10;max-width:260px;background:var(--card);border:1px solid var(--line);
+    padding:11px 14px;transition:.12s;opacity:0;transform:translateY(4px);pointer-events:none}
+  .node-tip.show{opacity:1;transform:translateY(0)}
+  .node-tip .who{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--dim);font-weight:500;margin-bottom:6px}
+  .node-tip .who .swatch{width:7px;height:7px;border-radius:50%;flex:none}
+  .node-tip .stmt{font-size:14px;line-height:1.45;color:var(--ink);font-weight:300}
 
   /* ---- answer card ---- */
   .answer{position:absolute;z-index:8;max-width:300px;background:var(--card);border:1px solid var(--line);border-radius:0;padding:16px 18px;transition:.2s;opacity:0;transform:translateY(6px);pointer-events:none}
@@ -167,6 +251,9 @@
     .hl-index{padding:190px 18px 300px}
     .projct-tab{bottom:210px}
     .projct-panel{bottom:210px;right:24px;width:210px}
+    .thread-panel{top:auto;bottom:0;left:0;right:0;height:auto;max-height:84vh;width:100%;max-width:100%;
+      border-left:none;border-top:1px solid var(--line);transform:translateY(100%)}
+    .thread-panel.show{transform:translateY(0)}
   }
 </style>
 </head>
@@ -189,15 +276,15 @@
 <div class="nav">
   <div class="nav-label">Explore the world by:</div>
   <div class="modeToggle">
-    <button class="modeBtn active" data-mode="emotions">Emotions</button>
-    <button class="modeBtn" data-mode="voices">Voices</button>
+    <button class="modeBtn active" data-mode="threads">Voices</button>
+    <button class="modeBtn" data-mode="voices">Highlights</button>
   </div>
-  <div class="chipRow" id="emoChips"></div>
   <div class="chipRow" id="topicChips" style="display:none"></div>
+  <div class="chipRow" id="styleChips" style="display:none"></div>
   <div class="viewToggle" id="viewToggle" style="display:none">
     <span class="viewLbl">View as</span>
     <button class="viewBtn active" data-view="globe">Globe</button>
-    <button class="viewBtn" data-view="index">Index</button>
+    <button class="viewBtn" data-view="index" id="viewSecondBtn">Index</button>
   </div>
 </div>
 
@@ -240,9 +327,37 @@
   <div class="hl-index-inner" id="hlIndexInner"></div>
 </div>
 
+<div class="hl-index" id="threadFeed">
+  <div class="hl-index-inner" id="threadFeedInner"></div>
+</div>
+
+<div class="thread-panel" id="threadPanel">
+  <button class="hl-close" id="threadClose" aria-label="Close">×</button>
+  <div class="tp-header">
+    <div class="tp-who"><span class="tp-name" id="tpName"></span><span class="tp-city" id="tpCity"></span></div>
+    <div class="tp-meta-row">
+      <div class="tp-style" id="tpStyle"></div>
+      <div class="tp-count" id="tpCount"></div>
+    </div>
+  </div>
+  <div class="tp-qlabel" id="tpQLabel"></div>
+  <blockquote class="tp-statement" id="tpStatement"></blockquote>
+  <div class="tp-composer">
+    <textarea class="tp-input" id="tpInput" maxlength="280" placeholder="Add your thought"></textarea>
+    <div class="tp-counter"><span id="tpCounter">280</span> characters left</div>
+    <div class="tp-composer-row">
+      <input class="tp-name-input" id="tpNameInput" placeholder="Your name (optional)" maxlength="40">
+      <button class="tp-post" id="tpPost" disabled>Post</button>
+    </div>
+    <div class="tp-warn" id="tpWarn"></div>
+  </div>
+  <div class="tp-thread" id="tpThread"></div>
+</div>
+
+<div class="node-tip" id="nodeTip"></div>
 <div class="answer" id="answer"></div>
 <div class="toast" id="toast"></div>
-<div class="credit">Drag to spin / zoom in to split a city into voices / click a node</div>
+<div class="credit">Drag to spin / click a node to read</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
@@ -270,6 +385,20 @@ const TOPICS = {
   culture:    {label:"Culture",    color:0x8a4fe8}
 };
 const TOPIC_KEYS = Object.keys(TOPICS);
+
+// innovation personas: drive node color in Voices mode.
+// SEE (find the opportunity): Scout, Challenger, Connector
+// SHAPE (make it real): Refiner, Tinkerer, Mobilizer
+const STYLES = {
+  scout:      {label:"The Scout",      color:0xa06bff},
+  challenger: {label:"The Challenger", color:0x35d6ff},
+  connector:  {label:"The Connector",  color:0xff3d6e},
+  refiner:    {label:"The Refiner",    color:0x2b6bff},
+  tinkerer:   {label:"The Tinkerer",   color:0xff8a2b},
+  mobilizer:  {label:"The Mobilizer",  color:0xe8ff00}
+};
+const STYLE_KEYS = Object.keys(STYLES);
+const HOT_TAKE_QUESTION = "What's your hot take on culture, technology, or how we work?";
 
 const CITIES = {
   "Hong Kong":[22.32,114.17],"London":[51.51,-0.13],"New York":[40.71,-74.0],
@@ -325,6 +454,81 @@ const HIGHLIGHTS = [
    bio:"Builds marketplaces for informal workers across the Gulf. Treats every new feature as a bet on someone else's dignity.",
    links:{site:"https://example.com/noor",instagram:"https://instagram.com/noor.alsayed",youtube:null}}
 ];
+
+// ---- Threads: statements + discussion data ----
+// Statements are the "hot take" answers from the pipeline (id, city, lat/lon, style,
+// displayName/anonymous, statement). Placeholder data here stands in for the live
+// Apps Script /exec feed until that field is wired up on the survey side.
+const DISCUSSION_VOICES = [
+  {id:3011,city:"Paris",style:"challenger",displayName:"Ines",anonymous:false,
+   statement:"Nobody has actually read the terms they agreed to this decade."}
+].map(v=>({...v,lat:CITIES[v.city][0],lon:CITIES[v.city][1]}));
+
+// Seed roughly a third of the statements with replies, including genuine back-and-forth,
+// so the feature demonstrates itself instead of reading as an empty product.
+const COMMENT_SEED = {
+  3011:[
+    {id:"c_3011_1",voiceId:3011,parentId:null,author:"Voice #150",body:"I read one once. Regretted it immediately, changed nothing.",createdAt:"2026-08-07T10:00:00Z"},
+    {id:"c_3011_2",voiceId:3011,parentId:null,author:"Marcus",body:"This is why regulation exists. Nobody reads, someone still has to enforce.",createdAt:"2026-08-08T09:30:00Z"},
+    {id:"c_3011_3",voiceId:3011,parentId:"c_3011_2",author:"Ines",body:"Enforcement helps but the terms themselves are designed to not be read. That's the actual problem.",createdAt:"2026-08-08T11:15:00Z"},
+    {id:"c_3011_4",voiceId:3011,parentId:null,author:"Voice #12",body:"Genuinely curious if anyone has built a 'terms, but honest' product.",createdAt:"2026-08-09T08:50:00Z"},
+    {id:"c_3011_5",voiceId:3011,parentId:"c_3011_4",author:"Voice #150",body:"There have been attempts. They mostly die in legal review.",createdAt:"2026-08-09T10:05:00Z"}
+  ]
+};
+
+// ---- thin data module: swap the two TODOs for real endpoints and nothing else changes ----
+const VISITOR_KEY='projct_visitor_id';
+function getVisitorId(){
+  let id=localStorage.getItem(VISITOR_KEY);
+  if(!id){id='v_'+Math.random().toString(36).slice(2,10);try{localStorage.setItem(VISITOR_KEY,id);}catch(e){}}
+  return id;
+}
+const visitorId=getVisitorId();
+const visitorShortNum=(()=>{let h=0;for(const ch of visitorId)h=(h*31+ch.charCodeAt(0))%900;return 100+h;})();
+const visitorDefaultName='Voice #'+visitorShortNum;
+
+const store=(function(){
+  const KEY='projct_threads_v1';
+  function load(){
+    try{
+      const raw=localStorage.getItem(KEY);
+      if(raw)return JSON.parse(raw);
+    }catch(e){}
+    const seeded={};
+    Object.keys(COMMENT_SEED).forEach(k=>{seeded[k]=COMMENT_SEED[k].map(c=>({...c}));});
+    return {comments:seeded,hidden:[]};
+  }
+  let state=load();
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  return {
+    getVoices(){ // TODO: replace with API call (Typeform -> Sheet -> Apps Script /exec, read-only)
+      return DISCUSSION_VOICES;
+    },
+    getComments(voiceId){ // TODO: replace with API call (Apps Script /exec, comments tab)
+      const hidden=new Set(state.hidden);
+      return (state.comments[voiceId]||[]).filter(c=>!hidden.has(c.id));
+    },
+    addComment(voiceId,body,parentId,author){ // TODO: replace with API call (Apps Script doPost)
+      const c={id:'c_'+Math.random().toString(36).slice(2,9),voiceId,parentId:parentId||null,
+        author:author||visitorDefaultName,body,createdAt:new Date().toISOString(),visitorId};
+      state.comments[voiceId]=state.comments[voiceId]||[];
+      state.comments[voiceId].push(c);
+      persist();
+      return c;
+    },
+    reportComment(id){ // prototype: hide locally + log, no real moderation queue
+      if(!state.hidden.includes(id))state.hidden.push(id);
+      persist();
+      console.log('reported comment',id);
+    }
+  };
+})();
+
+const BLOCKED_WORDS=['idiot','stupid','dumb','shut up','moron','loser','hate you'];
+function containsBlockedWord(text){
+  const t=text.toLowerCase();
+  return BLOCKED_WORDS.some(w=>t.includes(w));
+}
 
 function seededRandom(seed){let s=seed;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
 const rnd=seededRandom(42);
@@ -473,6 +677,21 @@ function buildHighlights(){
   });
 }
 buildHighlights();
+
+const threadLayer=new THREE.Group();world.add(threadLayer); // statement nodes, threads mode
+function buildThreadLayer(){
+  while(threadLayer.children.length)threadLayer.remove(threadLayer.children[0]);
+  store.getVoices().forEach(v=>{
+    const pos=llToVec(v.lat,v.lon,R*1.02);
+    const col=new THREE.Color(STYLES[v.style].color);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spriteTex,color:col,transparent:true,opacity:0,depthWrite:false}));
+    sp.position.copy(pos);sp.scale.setScalar(0.07);
+    sp.userData={v,base:0.07,filterOn:1};
+    threadLayer.add(sp);
+  });
+}
+buildThreadLayer();
+
 function updateCounter(){
   document.getElementById('statCount').textContent=voicesCount;
 }
@@ -500,24 +719,18 @@ function classifyEmotion(text){
 generateSampleRespondents();
 rebuildVoices();
 
-// ---------------- NAV: mode (Emotions / Voices), filters, view ----------------
-let mode='emotions';        // 'emotions' | 'voices'
-let voicesView='globe';     // 'globe' | 'index'
+// ---------------- NAV: mode (Emotions / Voices / Threads), filters, view ----------------
+let mode='emotions';        // 'emotions' | 'voices' | 'threads'
+let voicesView='globe';     // 'globe' | 'index'  (shared by voices + threads' secondary view)
 let activeFilter='all';     // emotion filter
 let activeTopic='all';      // topic filter
-let modeTarget=0, modeT=0;  // 0 = emotions fully shown, 1 = voices fully shown
+let activeStyle='all';      // innovation-style filter
+let selectedThreadVoice=null; // last statement opened/selected in Threads mode, for fly-to-node
+let fadeState={emotions:0,voices:0,threads:1};
+let fadeTarget={emotions:0,voices:0,threads:1};
 
-const emoChipsBox=document.getElementById('emoChips');
-const emoAll=document.createElement('button');
-emoAll.className='chip active';emoAll.dataset.emo='all';
-emoAll.innerHTML='<span class="swatch" style="background:#0b0e1a"></span>All feelings';
-emoChipsBox.appendChild(emoAll);
-EMO_KEYS.forEach(k=>{const c=document.createElement('button');c.className='chip';c.dataset.emo=k;
-  const hex='#'+EMOTIONS[k].color.toString(16).padStart(6,'0');
-  c.innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+EMOTIONS[k].label;emoChipsBox.appendChild(c);});
-emoChipsBox.addEventListener('click',e=>{const chip=e.target.closest('.chip');if(!chip)return;
-  emoChipsBox.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');
-  activeFilter=chip.dataset.emo;applyFilter();});
+// Emotions is no longer a selectable mode, but applyFilter/voiceLayer still back
+// the "simulate a submission" fly-to and the share card, so the engine stays.
 function applyFilter(){
   voiceLayer.children.forEach(sp=>{
     const u=sp.userData;
@@ -550,30 +763,58 @@ function applyTopicFilter(){
   refreshIndexFilter();
 }
 
+const styleChipsBox=document.getElementById('styleChips');
+const styleAll=document.createElement('button');
+styleAll.className='chip active';styleAll.dataset.style='all';
+styleAll.innerHTML='<span class="swatch" style="background:#0b0e1a"></span>All styles';
+styleChipsBox.appendChild(styleAll);
+STYLE_KEYS.forEach(k=>{const c=document.createElement('button');c.className='chip';c.dataset.style=k;
+  const hex='#'+STYLES[k].color.toString(16).padStart(6,'0');
+  c.innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+STYLES[k].label;styleChipsBox.appendChild(c);});
+styleChipsBox.addEventListener('click',e=>{const chip=e.target.closest('.chip');if(!chip)return;
+  styleChipsBox.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');
+  activeStyle=chip.dataset.style;applyStyleFilter();});
+function applyStyleFilter(){
+  threadLayer.children.forEach(sp=>{
+    sp.userData.filterOn=(activeStyle==='all'||sp.userData.v.style===activeStyle)?1:0;
+  });
+  if(mode==='threads')renderFeed();
+}
+
 document.querySelectorAll('.modeBtn').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
 function setMode(m){
   mode=m;
   document.querySelectorAll('.modeBtn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
-  emoChipsBox.style.display=m==='emotions'?'flex':'none';
   topicChipsBox.style.display=m==='voices'?'flex':'none';
-  document.getElementById('viewToggle').style.display=m==='voices'?'flex':'none';
-  modeTarget=m==='voices'?1:0;
-  if(m==='emotions'){voicesView='globe';setView('globe',true);closeHighlightPanel();}
+  styleChipsBox.style.display=m==='threads'?'flex':'none';
+  document.getElementById('viewToggle').style.display=(m==='voices'||m==='threads')?'flex':'none';
+  document.getElementById('viewSecondBtn').textContent=m==='threads'?'Feed':'Index';
+  fadeTarget={emotions:0,voices:0,threads:0};fadeTarget[m]=1;
   hideAnswer();
+  closeHighlightPanel();
+  closeThreadPanel();
+  document.getElementById('hlIndex').classList.remove('show','in');
+  document.getElementById('hlIndex').style.display='none';
+  document.getElementById('threadFeed').classList.remove('show','in');
+  document.getElementById('threadFeed').style.display='none';
+  voicesView='globe';
+  document.querySelectorAll('.viewBtn').forEach(b=>b.classList.toggle('active',b.dataset.view==='globe'));
+  if(m==='threads')renderFeed();
 }
 
 document.querySelectorAll('.viewBtn').forEach(btn=>btn.addEventListener('click',()=>setView(btn.dataset.view)));
 function setView(v,silent){
   voicesView=v;
   document.querySelectorAll('.viewBtn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  const idx=document.getElementById('hlIndex');
+  const overlay=document.getElementById(mode==='threads'?'threadFeed':'hlIndex');
   if(v==='index'){
-    idx.style.display='block';
-    requestAnimationFrame(()=>idx.classList.add('in'));
-    idx.classList.add('show');
+    overlay.style.display='block';
+    requestAnimationFrame(()=>overlay.classList.add('in'));
+    overlay.classList.add('show');
   }else{
-    idx.classList.remove('in');
-    setTimeout(()=>{if(voicesView!=='index')idx.classList.remove('show')},280);
+    overlay.classList.remove('in');
+    setTimeout(()=>{if(voicesView!=='index'){overlay.classList.remove('show');overlay.style.display='none';}},400);
+    if(mode==='threads'&&selectedThreadVoice&&!silent)flyToThreadVoice(selectedThreadVoice);
   }
 }
 
@@ -581,7 +822,7 @@ function setView(v,silent){
 let rotX=0.15,rotY=0,targetX=0.15,targetY=0;
 let dragging=false,lastX=0,lastY=0,idle=0,autoSpin=0.0009;
 const dom=renderer.domElement;
-dom.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;idle=0;hideAnswer();});
+dom.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;idle=0;hideAnswer();hoveringNode=false;hideNodeTip();});
 addEventListener('pointerup',()=>dragging=false);
 addEventListener('pointermove',e=>{if(!dragging)return;idle=0;
   targetY+=(e.clientX-lastX)*0.005;targetX+=(e.clientY-lastY)*0.005;
@@ -601,9 +842,36 @@ dom.addEventListener('pointerup',e=>{if(!downPos)return;
     if(hits.length)openHighlightPanel(hits[0].object.userData.h);
     return;
   }
+  if(mode==='threads'){
+    const hits=ray.intersectObjects(threadLayer.children,false).filter(h=>h.object.material.opacity>0.2);
+    if(hits.length){selectedThreadVoice=hits[0].object.userData.v;openThreadPanel(selectedThreadVoice);}
+    return;
+  }
   const targets=[...indLayer.children,...voiceLayer.children];
   const hits=ray.intersectObjects(targets,false).filter(h=>h.object.material.opacity>0.2);
   if(hits.length)showAnswer(hits[0].object,e.clientX,e.clientY);else hideAnswer();});
+
+// ---- hover preview: read a statement without clicking ----
+const nodeTip=document.getElementById('nodeTip');
+let hoveringNode=false;
+dom.addEventListener('pointermove',e=>{
+  if(dragging||mode!=='threads'||threadPanel.classList.contains('show')){hoveringNode=false;hideNodeTip();return;}
+  mouse.x=(e.clientX/innerWidth)*2-1;mouse.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(threadLayer.children,false).filter(h=>h.object.material.opacity>0.2);
+  if(hits.length){hoveringNode=true;showNodeTip(hits[0].object.userData.v,e.clientX,e.clientY);}
+  else{hoveringNode=false;hideNodeTip();}
+});
+dom.addEventListener('pointerleave',()=>{hoveringNode=false;hideNodeTip();});
+function showNodeTip(v,x,y){
+  const hex='#'+STYLES[v.style].color.toString(16).padStart(6,'0');
+  const who=v.anonymous?('Voice #'+v.id):(v.displayName||('Voice #'+v.id));
+  nodeTip.innerHTML='<div class="who"><span class="swatch" style="background:'+hex+'"></span>'+escapeHtml(who)+' / '+escapeHtml(v.city)+'</div>'+
+    '<div class="stmt">'+escapeHtml(v.statement)+'</div>';
+  nodeTip.style.left=Math.min(x+18,innerWidth-278)+'px';
+  nodeTip.style.top=Math.max(y-84,10)+'px';
+  nodeTip.classList.add('show');
+}
+function hideNodeTip(){nodeTip.classList.remove('show');}
 
 const answerEl=document.getElementById('answer');
 function showAnswer(sp,x,y){const u=sp.userData;
@@ -667,6 +935,176 @@ function refreshIndexFilter(){
   });
 }
 
+// ---------------- THREADS: feed of statements ----------------
+const threadFeedInner=document.getElementById('threadFeedInner');
+let feedSort='discussed'; // 'discussed' | 'newest'
+function commentCountFor(voiceId){return store.getComments(voiceId).length;}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function renderFeed(){
+  let voices=store.getVoices().slice();
+  if(activeStyle!=='all')voices=voices.filter(v=>v.style===activeStyle);
+  if(feedSort==='discussed')voices.sort((a,b)=>commentCountFor(b.id)-commentCountFor(a.id));
+  else voices.sort((a,b)=>b.id-a.id); // placeholder data has no real timestamps per voice; id order stands in for newest
+  let html='<div class="feed-toolbar"><div class="sortRow"><span class="viewLbl">Sort by</span>'+
+    '<button class="viewBtn sortBtn'+(feedSort==='discussed'?' active':'')+'" data-sort="discussed">Most discussed</button>'+
+    '<button class="viewBtn sortBtn'+(feedSort==='newest'?' active':'')+'" data-sort="newest">Newest</button></div></div>';
+  voices.forEach(v=>{
+    const hex='#'+STYLES[v.style].color.toString(16).padStart(6,'0');
+    const n=commentCountFor(v.id);
+    const who=v.anonymous?('Voice #'+v.id):(v.displayName||('Voice #'+v.id));
+    html+='<button class="feed-card" data-id="'+v.id+'"><div class="feed-quote">'+escapeHtml(v.statement)+'</div>'+
+      '<div class="feed-meta"><span class="feed-who">'+escapeHtml(who)+' / '+escapeHtml(v.city)+'</span>'+
+      '<span class="feed-style"><span class="swatch" style="background:'+hex+'"></span>'+STYLES[v.style].label+'</span>'+
+      '<span class="feed-count">'+n+(n===1?' reply':' replies')+'</span></div></button>';
+  });
+  threadFeedInner.innerHTML=html;
+  threadFeedInner.querySelectorAll('.sortBtn').forEach(b=>b.addEventListener('click',()=>{feedSort=b.dataset.sort;renderFeed();}));
+  threadFeedInner.querySelectorAll('.feed-card').forEach(b=>b.addEventListener('click',()=>{
+    const v=store.getVoices().find(x=>x.id===parseInt(b.dataset.id,10));
+    if(!v)return;
+    selectedThreadVoice=v;
+    openThreadPanel(v);
+  }));
+}
+function flyToThreadVoice(v){
+  targetY=-(v.lon+180)*Math.PI/180-Math.PI*0.5;
+  targetX=Math.max(-1.0,Math.min(1.0,v.lat*Math.PI/180));
+  flyTarget=1.9;flying=1;
+  const sp=threadLayer.children.find(s=>s.userData.v.id===v.id);
+  if(sp)sp.userData.pulse=1.0;
+}
+
+// ---------------- THREADS: discussion panel ----------------
+const threadPanel=document.getElementById('threadPanel');
+const tpInput=document.getElementById('tpInput');
+const tpNameInput=document.getElementById('tpNameInput');
+const tpPost=document.getElementById('tpPost');
+const tpCounter=document.getElementById('tpCounter');
+const tpWarn=document.getElementById('tpWarn');
+const tpThread=document.getElementById('tpThread');
+let currentThreadVoice=null;
+
+function openThreadPanel(v){
+  currentThreadVoice=v;
+  hoveringNode=false;hideNodeTip();
+  const hex='#'+STYLES[v.style].color.toString(16).padStart(6,'0');
+  document.getElementById('tpName').textContent=v.anonymous?('Voice #'+v.id):(v.displayName||('Voice #'+v.id));
+  document.getElementById('tpCity').textContent=v.city;
+  document.getElementById('tpStyle').innerHTML='<span class="swatch" style="background:'+hex+'"></span>'+STYLES[v.style].label;
+  document.getElementById('tpQLabel').textContent=HOT_TAKE_QUESTION;
+  document.getElementById('tpStatement').textContent=v.statement;
+  tpInput.value='';tpCounter.textContent='280';
+  tpWarn.style.display='none';tpWarn.innerHTML='';
+  updatePostButton();
+  renderThread();
+  threadPanel.classList.add('show');
+  setTimeout(()=>tpInput.focus(),350);
+}
+function closeThreadPanel(){threadPanel.classList.remove('show');}
+document.getElementById('threadClose').addEventListener('click',closeThreadPanel);
+
+function updatePostButton(){tpPost.disabled=!tpInput.value.trim();}
+tpInput.addEventListener('input',()=>{tpCounter.textContent=280-tpInput.value.length;updatePostButton();});
+tpPost.addEventListener('click',()=>{const body=tpInput.value.trim();if(!body)return;submitComment(body,null);});
+
+function relTime(iso){
+  const diff=Date.now()-new Date(iso).getTime();
+  const mins=Math.floor(diff/60000);
+  if(mins<1)return 'just now';
+  if(mins<60)return mins+'m ago';
+  const hrs=Math.floor(mins/60);if(hrs<24)return hrs+'h ago';
+  const days=Math.floor(hrs/24);if(days<30)return days+'d ago';
+  return new Date(iso).toLocaleDateString();
+}
+function buildTree(comments){
+  const byId={};comments.forEach(c=>byId[c.id]=c);
+  function topAncestorId(id){let cur=byId[id];while(cur&&cur.parentId&&byId[cur.parentId])cur=byId[cur.parentId];return cur?cur.id:id;}
+  const top=[],repliesOf={};
+  comments.forEach(c=>{
+    if(!c.parentId){top.push(c);}
+    else{const rootId=topAncestorId(c.parentId);(repliesOf[rootId]=repliesOf[rootId]||[]).push(c);}
+  });
+  top.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  Object.values(repliesOf).forEach(arr=>arr.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt)));
+  return {top,repliesOf};
+}
+function renderThread(){
+  const comments=store.getComments(currentThreadVoice.id);
+  document.getElementById('tpCount').textContent=comments.length+(comments.length===1?' reply':' replies');
+  if(!comments.length){
+    tpThread.innerHTML='<div class="tp-empty">No replies yet. Start the conversation.</div>';
+    return;
+  }
+  const {top,repliesOf}=buildTree(comments);
+  const showAll=tpThread.dataset.expanded==='1';
+  const visibleTop=showAll?top:top.slice(0,5);
+  let html='';
+  visibleTop.forEach(c=>{html+=renderComment(c,repliesOf[c.id]||[]);});
+  if(!showAll&&top.length>5)html+='<button class="tp-more" id="tpMore">Show all ('+comments.length+')</button>';
+  tpThread.innerHTML=html;
+  if(!showAll&&top.length>5){
+    document.getElementById('tpMore').addEventListener('click',()=>{tpThread.dataset.expanded='1';renderThread();});
+  }
+  tpThread.querySelectorAll('.tp-reply-btn').forEach(btn=>btn.addEventListener('click',()=>toggleReplyBox(btn.dataset.id)));
+  tpThread.querySelectorAll('.tp-report-btn').forEach(btn=>btn.addEventListener('click',()=>{store.reportComment(btn.dataset.id);renderThread();}));
+}
+function renderOneComment(c){
+  const mine=c.visitorId===visitorId;
+  return '<div class="tp-c-top"><span class="tp-c-author">'+escapeHtml(c.author)+(mine?' <span class="tp-you">You</span>':'')+
+    '</span><span class="tp-c-time">'+relTime(c.createdAt)+'</span></div>'+
+    '<div class="tp-c-body">'+escapeHtml(c.body)+'</div>'+
+    '<div class="tp-c-actions"><button class="tp-reply-btn" data-id="'+c.id+'">Reply</button><button class="tp-report-btn" data-id="'+c.id+'">Report</button></div>'+
+    '<div class="tp-reply-box" id="reply-'+c.id+'" style="display:none"></div>';
+}
+function renderComment(c,replies){
+  let html='<div class="tp-comment">'+renderOneComment(c);
+  if(replies.length){
+    html+='<div class="tp-replies">';
+    replies.forEach(r=>{html+='<div class="tp-reply">'+renderOneComment(r)+'</div>';});
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+function toggleReplyBox(id){
+  const box=document.getElementById('reply-'+id);
+  if(!box)return;
+  const opening=box.style.display==='none'||!box.style.display;
+  if(opening){
+    box.style.display='block';
+    if(!box.dataset.built){
+      box.innerHTML='<textarea class="tp-reply-input" maxlength="280" placeholder="Reply..."></textarea>'+
+        '<div class="tp-reply-row"><button class="tp-reply-cancel">Cancel</button><button class="tp-reply-post" disabled>Post</button></div>';
+      const ta=box.querySelector('.tp-reply-input');const postBtn=box.querySelector('.tp-reply-post');
+      ta.addEventListener('input',()=>postBtn.disabled=!ta.value.trim());
+      box.querySelector('.tp-reply-cancel').addEventListener('click',()=>box.style.display='none');
+      postBtn.addEventListener('click',()=>{const body=ta.value.trim();if(!body)return;submitComment(body,id);});
+      box.dataset.built='1';
+    }
+    box.querySelector('.tp-reply-input').focus();
+  }else{
+    box.style.display='none';
+  }
+}
+function submitComment(body,parentId){
+  if(containsBlockedWord(body)&&!window._forcePost){
+    tpWarn.style.display='block';
+    tpWarn.innerHTML="Let's keep it about ideas, not people. Consider rephrasing, or "+
+      '<button class="tp-postanyway" id="tpPostAnyway">post it anyway</button>.';
+    document.getElementById('tpPostAnyway').addEventListener('click',()=>{
+      window._forcePost=true;submitComment(body,parentId);window._forcePost=false;
+    });
+    return;
+  }
+  const name=tpNameInput.value.trim();
+  store.addComment(currentThreadVoice.id,body,parentId,name||null);
+  tpInput.value='';tpCounter.textContent='280';
+  tpWarn.style.display='none';tpWarn.innerHTML='';
+  updatePostButton();
+  renderThread();
+  if(mode==='threads')renderFeed(); // reply counts may have changed
+}
+
 // ---------------- PROJCT vertical tab ----------------
 const projctTab=document.getElementById('projctTab');
 const projctPanel=document.getElementById('projctPanel');
@@ -693,7 +1131,7 @@ joinModal.addEventListener('click',e=>{if(e.target===joinModal)closeJoinModal();
 
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
-  closeJoinModal();closeHighlightPanel();
+  closeJoinModal();closeHighlightPanel();closeThreadPanel();
   projctPanel.classList.remove('show');projctTab.setAttribute('aria-expanded','false');
 });
 
@@ -873,10 +1311,12 @@ document.getElementById('cardSave').addEventListener('click',downloadCard);
   setTimeout(()=>showCard(voice), city?2200:400);
 })();
 
+setMode('threads'); // default landing mode now that Emotions is no longer a nav option
+
 // ---------------- LOOP ----------------
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();idle++;
-  if(!dragging&&idle>90&&!flying)targetY+=autoSpin;
+  if(!dragging&&!hoveringNode&&idle>90&&!flying)targetY+=autoSpin;
   rotY+=(targetY-rotY)*0.08;rotX+=(targetX-rotX)*0.08;
   world.rotation.y=rotY;world.rotation.x=rotX;
   if(flyTarget){camDist+=(flyTarget-camDist)*0.06;if(Math.abs(camDist-flyTarget)<0.02)flying=0;}
@@ -884,8 +1324,8 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
   sunDir.set(Math.cos(t*0.05),0.35,Math.sin(t*0.05)).normalize();
   graticule.material.uniforms.uSun.value.copy(sunDir);
 
-  modeT+=(modeTarget-modeT)*0.08;
-  const emoVis=1-modeT, hlVis=modeT;
+  Object.keys(fadeTarget).forEach(k=>{fadeState[k]+=(fadeTarget[k]-fadeState[k])*0.08;});
+  const emoVis=fadeState.emotions, hlVis=fadeState.voices, thVis=fadeState.threads;
 
   const lodAgg=THREE.MathUtils.smoothstep(camDist,2.05,2.85); // 0 close .. 1 far
   const lodInd=1-lodAgg;
@@ -904,6 +1344,11 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
     const tw=0.92+Math.sin(t*1.8+i*1.9)*0.1;const s=u.base*tw;
     sp.scale.set(s,s,s);
     sp.material.opacity=0.98*u.filterOn*hlVis;});
+  threadLayer.children.forEach((sp,i)=>{const u=sp.userData;
+    const tw=0.92+Math.sin(t*1.8+i*2.1)*0.1;let s=u.base*tw;
+    if(u.pulse){u.pulse*=0.94;s*=1+u.pulse*2.2;if(u.pulse<0.02)u.pulse=0;}
+    sp.scale.set(s,s,s);
+    sp.material.opacity=0.98*u.filterOn*thVis;});
 
   renderer.render(scene,camera);}
 animate();
